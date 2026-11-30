@@ -26,11 +26,21 @@ module RecordingStudioEmbargo
       "Lifted" => :info,
       "Cancelled" => :warning
     }.freeze
-    STATUS_TOOLTIP = "Active means the release time is still ahead. " \
-                     "Lifted means that time has passed. " \
-                     "Cancelled means the hold was turned off."
 
     class << self
+      def copy(key)
+        scope = "recording_studio_embargo.admin.#{key}"
+        return I18n.t(scope) if defined?(I18n) && I18n.exists?(scope, :en)
+
+        locale_copy.fetch(key.to_s)
+      end
+
+      def locale_copy
+        @locale_copy ||= YAML.safe_load_file(
+          File.expand_path("../../config/locales/en.yml", __dir__)
+        ).fetch("en").fetch("recording_studio_embargo").fetch("admin")
+      end
+
       def ensure_supported_version!
         return unless defined?(::RecordingStudioAdmin::VERSION)
 
@@ -218,16 +228,16 @@ if defined?(RecordingStudioAdmin)
     module Admin
       RecentWidget = ::RecordingStudioAdmin::Widget.new(nil, registry_prefix: WIDGET_KEY) do
         type :chart
-        title "New holds"
-        description "Items given a release time, one bar per day."
-        info "A hold keeps an item private until the release time."
+        title { |_context| RecordingStudioEmbargo::Admin.copy(:new_embargoes) }
+        description { |_context| RecordingStudioEmbargo::Admin.copy(:widget_description) }
+        info { |_context| RecordingStudioEmbargo::Admin.copy(:widget_info) }
         value { RecordingStudioEmbargo::Admin.recent_relation.count }
         metadata { { period_label: "Last 30 days" } }
         hide_change
         chart_type :column
         series do
           [{
-            name: "Items held",
+            name: RecordingStudioEmbargo::Admin.copy(:series),
             data: RecordingStudioEmbargo::Admin.created_per_day(RecordingStudioEmbargo::Admin.recent_relation)
           }]
         end
@@ -242,14 +252,14 @@ if defined?(RecordingStudioAdmin)
           }
         end
         link_to { |context| context.admin_screen_path(RecordingStudioEmbargo::Admin::SCREEN_KEY) }
-        link_label "See every hold"
+        link_label { |_context| RecordingStudioEmbargo::Admin.copy(:see_every_embargo) }
       end
 
       class EmbargoesScreen < ::RecordingStudioAdmin::Screen
         key SCREEN_KEY
         icon :lock_closed
         title "Embargoes"
-        subtitle "Items held until a release time."
+        subtitle { |_context| RecordingStudioEmbargo::Admin.copy(:subtitle) }
 
         query { RecordingStudioEmbargo::Admin.embargoes }
         filter :date_range, field: :created_at, default: :last_30_days
@@ -259,12 +269,12 @@ if defined?(RecordingStudioAdmin)
         summary { hide_change }
 
         chart do
-          title "New holds"
-          subtitle "How many items were given a release time each day."
+          title { |_context| RecordingStudioEmbargo::Admin.copy(:new_embargoes) }
+          subtitle { |_context| RecordingStudioEmbargo::Admin.copy(:chart_subtitle) }
           type :column
           series do |context|
             [{
-              name: "Items held",
+              name: RecordingStudioEmbargo::Admin.copy(:series),
               data: RecordingStudioEmbargo::Admin.created_per_day(context.query_result.relation)
             }]
           end
@@ -280,7 +290,7 @@ if defined?(RecordingStudioAdmin)
         end
 
         table do
-          title "Held items"
+          title RecordingStudioEmbargo::Admin.copy(:embargoed_items)
           default_sort :created_at, direction: :desc
 
           column :item, sortable: false, value: ->(row, context) { RecordingStudioEmbargo::Admin.item_cell(row, context) }
@@ -288,7 +298,8 @@ if defined?(RecordingStudioAdmin)
                           value: ->(row, _context) { RecordingStudioEmbargo::Admin.setter_label(row) }
           column :lifts_at, title: "Release time",
                             value: ->(row, _context) { RecordingStudioEmbargo::Admin.release_label(row) }
-          column :status, sortable: false, display: :badge, header_tooltip: STATUS_TOOLTIP,
+          column :status, sortable: false, display: :badge,
+                          header_tooltip: RecordingStudioEmbargo::Admin.copy(:status_tooltip),
                           value: ->(row, _context) { RecordingStudioEmbargo::Admin.status_label(row) },
                           display_options: lambda { |_row, _context, value|
                             RecordingStudioEmbargo::Admin.status_badge(value)
@@ -301,10 +312,10 @@ if defined?(RecordingStudioAdmin)
         key SCREEN_KEY
         icon :lock_closed
         title "Embargoes"
-        subtitle "Items held until a release time."
+        subtitle { |_context| RecordingStudioEmbargo::Admin.copy(:subtitle) }
 
-        link :held_items,
-             text: "Held items",
+        link :embargoed_items,
+             text: ->(_context) { RecordingStudioEmbargo::Admin.copy(:embargoed_items) },
              url: ->(context) { context.admin_screen_path(SCREEN_KEY) },
              style: :primary
         widget WIDGET_KEY

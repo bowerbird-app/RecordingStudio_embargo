@@ -18,7 +18,7 @@ Publishable, Downloadable, and Presskits are optional. Embargo does not read the
 
 ## Admin
 
-No migration. Recording Studio Admin 2.23.0 or newer loads an Embargoes section from this gem. It stays hidden until the admin root enables `section :embargoes`. The screen reads the existing embargo row (`enabled`, `lifts_at`, `time_zone`) and does not add columns. A hold that is turned off is Cancelled. A hold whose release time has passed is Lifted. A hold whose release time is still ahead is Active. Hosts without Admin skip the section. An older Admin gem raises `RecordingStudioEmbargo::ConfigurationError` when this gem loads.
+No migration. Recording Studio Admin 2.23.0 or newer loads an Embargoes section from this gem. It stays hidden until the admin root enables `section :embargoes`. The screen reads the existing embargo row (`enabled`, `lifts_at`, `time_zone`) and does not add columns. An embargo that is turned off is Cancelled. An embargo whose release time has passed is Lifted. An embargo whose release time is still ahead is Active. Hosts without Admin skip the section. An older Admin gem raises `RecordingStudioEmbargo::ConfigurationError` when this gem loads.
 
 ## Schema
 

@@ -55,22 +55,23 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     Page.remove_method(:path) if Page.method_defined?(:path)
   end
 
-  test "an admin sees the chart, the holds, and the release time in its zone" do
+  test "an admin sees the chart, the embargoes, and the release time in its zone" do
     sign_in @owner
 
     get recording_studio_admin.screen_path("embargoes")
 
     assert_response :success
     assert_select "h1", text: "Embargoes"
-    assert_includes response.body, "Items held until a release time."
+    assert_includes response.body, "Items under embargo until their release time."
+    assert_includes response.body, "Embargoed items"
 
     get recording_studio_admin.screen_chart_path("embargoes")
 
     assert_response :success
-    assert_includes response.body, "New holds"
+    assert_includes response.body, "New embargoes"
     series = chart_series(response.body)
     assert_equal 1, series.length
-    assert_equal "Items held", series.first["name"]
+    assert_equal "Embargoes", series.first["name"]
     assert_equal 3, series.first["data"].sum { |point| point["y"] }
 
     get recording_studio_admin.screen_table_path("embargoes")
@@ -134,8 +135,9 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     get recording_studio_admin.section_path("embargoes")
 
     assert_response :success
-    assert_includes response.body, "New holds"
-    assert_includes response.body, "See every hold"
+    assert_includes response.body, "New embargoes"
+    assert_includes response.body, "See every embargo"
+    assert_includes response.body, "Embargoed items"
     assert_includes response.body, "/admin/screens/embargoes"
 
     get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.recent")

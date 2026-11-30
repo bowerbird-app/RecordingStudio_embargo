@@ -16,7 +16,7 @@ class AdminRegistrationTest < Minitest::Test
     assert_equal "Embargoes", screen.title
     assert_equal "Embargoes", section.title
     assert_equal :chart, widget.type
-    assert_equal "New holds", widget.title
+    assert_equal "New embargoes", widget.title.call(nil)
     assert_equal "widgets.recording_studio_embargo.recent", widget.key
   end
 

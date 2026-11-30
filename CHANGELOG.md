@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- An Embargoes admin section, screen, and widget when Recording Studio Admin 2.23.0 or newer is loaded. The screen charts new holds per day and lists each hold with the item, who set it, the release time, and whether it is still ahead, already released, or turned off. The widget shows the same last-30-days chart and links to the screen.
+- An Embargoes admin section, screen, and widget when Recording Studio Admin 2.23.0 or newer is loaded. The screen charts new embargoes per day and lists each embargo with the item, who set it, the release time, and whether it is still ahead, already released, or turned off. The widget shows the same last-30-days chart and links to the screen.
 
 ### Upgrade
 

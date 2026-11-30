@@ -122,7 +122,7 @@ Press Kits owns who can see a recording. This gem does not. The data a host read
 
 ## Admin
 
-Recording Studio Admin 2.23.0 or newer can show an Embargoes section. The screen lists every item with a hold: the item, who set the hold, the release time in its time zone, and whether the hold is still ahead, already released, or turned off. A chart above the list counts new holds per day. The same chart sits on the section and links back to the screen.
+Recording Studio Admin 2.23.0 or newer can show an Embargoes section. The screen lists every item under embargo: the item, who set the embargo, the release time in its time zone, and whether the embargo is still ahead, already released, or turned off. A chart above the list counts new embargoes per day. The same chart sits on the section and links back to the screen.
 
 The section stays off until the admin root enables it:
 
@@ -155,6 +155,6 @@ bin/rails db:setup
 bin/dev
 ```
 
-Sign in as `admin@admin.com` / `Password`. The home page opens the embargo editor for the seeded page inside a Flatpack modal. `/admin` lists the Embargoes section, and that section shows the new-holds chart. `/recording_studio` redirects to `/`.
+Sign in as `admin@admin.com` / `Password`. The home page opens the embargo editor for the seeded page inside a Flatpack modal. `/admin` lists the Embargoes section, and that section shows the new-embargoes chart. `/recording_studio` redirects to `/`.
 
 Authenticated pages use `recording_studio_layout`. With `config.layout` left at `nil`, that is Recording Studio's default layout. Devise keeps its own sign-in layout. Set `config.layout` to a layout name, `false`, or `->(controller:) { ... }` when a host wants a different shell.
