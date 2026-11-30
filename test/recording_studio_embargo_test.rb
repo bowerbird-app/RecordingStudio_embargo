@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEmbargoTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.13.1", ::RecordingStudioEmbargo::VERSION
+    assert_equal "0.14.0", ::RecordingStudioEmbargo::VERSION
   end
 
   def test_editor_frame_support_does_not_know_about_modals
@@ -106,6 +106,8 @@ class RecordingStudioEmbargoTest < Minitest::Test
     refute_includes gemspec, "recording_studio_trashable"
     assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.1.335"'
     refute_includes gemspec, 'spec.add_dependency "view_component"'
+    assert_includes gemspec, 'spec.add_development_dependency "recording_studio_admin", ">= 2.23.0"'
+    refute_includes gemspec, 'spec.add_dependency "recording_studio_admin"'
   end
 
   def test_gemspec_excludes_cursor_config

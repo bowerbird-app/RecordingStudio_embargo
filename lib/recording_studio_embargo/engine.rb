@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../app/helpers/recording_studio_embargo/application_helper"
+require_relative "admin"
 
 module RecordingStudioEmbargo
   class Engine < ::Rails::Engine
@@ -46,6 +47,12 @@ module RecordingStudioEmbargo
     initializer "recording_studio_embargo.extensions" do
       config.to_prepare do
         RecordingStudioEmbargo.install!
+      end
+    end
+
+    initializer "recording_studio_embargo.register_recording_studio_admin" do
+      config.to_prepare do
+        RecordingStudioEmbargo::Admin.register!
       end
     end
   end

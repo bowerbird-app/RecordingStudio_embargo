@@ -8,6 +8,59 @@ GIT
       rails (>= 8.1.4.1)
 
 GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_accessible.git
+  revision: 84f5e6a7eb6a489d041f0377a48a9a57ed9e071c
+  tag: v0.55.0
+  specs:
+    recording_studio_accessible (0.55.0)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.7.0, < 8.0)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_admin.git
+  revision: e1d35765cb76ce88d63432f221953f34838fc903
+  tag: v2.23.0
+  specs:
+    recording_studio_admin (2.23.0)
+      flat_pack (>= 0.1.341)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0.0, < 8.0)
+      recording_studio_accessible (>= 0.43.1, < 2.0)
+      recording_studio_logs (>= 0.4.1, < 2.0)
+      recording_studio_trashable (>= 0.16.1, < 2.0)
+      view_component (>= 4.14, < 5)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_logs.git
+  revision: bd39e2691f888af2d9a317553cd892a1b92428d1
+  tag: v0.9.0
+  specs:
+    recording_studio_logs (0.9.0)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+      recording_studio_metrics (>= 0.9.0, < 1.0)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_metrics.git
+  revision: d9b9b2074a66a20d463477b83c5c12548830b99d
+  tag: v0.9.2
+  specs:
+    recording_studio_metrics (0.9.2)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_trashable.git
+  revision: e9951c34c7584978c5fbf0daaa5f863e25620e69
+  tag: v1.2.3
+  specs:
+    recording_studio_trashable (1.2.3)
+      flat_pack (>= 0.1.315)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+      recording_studio_metrics (>= 0.3.0, < 1.0)
+
+GIT
   remote: https://github.com/bowerbird-app/flatpack.git
   revision: 2286d0f8c494a67f7a71370d2987cfc435b0c430
   tag: v0.2.0
@@ -21,7 +74,7 @@ GIT
 PATH
   remote: .
   specs:
-    recording_studio_embargo (0.13.1)
+    recording_studio_embargo (0.14.0)
       flat_pack (>= 0.1.335)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
@@ -319,7 +372,12 @@ DEPENDENCIES
   minitest-mock
   puma
   recording_studio (~> 7.8)!
+  recording_studio_accessible (>= 0.43.1, < 2.0)!
+  recording_studio_admin (>= 2.23.0)!
   recording_studio_embargo!
+  recording_studio_logs (>= 0.4.1, < 2.0)!
+  recording_studio_metrics (>= 0.9.0, < 1.0)!
+  recording_studio_trashable (>= 0.16.1, < 2.0)!
   rubocop
   rubocop-rails
   simplecov
@@ -403,7 +461,12 @@ CHECKSUMS
   rbs (4.2.0) sha256=51f7b886dcc05bc09e10b901daa6a81829f6adc03101d6ca9ea4aac6103e0674
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   recording_studio (7.8.0)
-  recording_studio_embargo (0.13.1)
+  recording_studio_accessible (0.55.0)
+  recording_studio_admin (2.23.0)
+  recording_studio_embargo (0.14.0)
+  recording_studio_logs (0.9.0)
+  recording_studio_metrics (0.9.2)
+  recording_studio_trashable (1.2.3)
   regexp_parser (2.13.1) sha256=5aedb6b7c35688f51e86eef17a15374dfd287c83f4ca644b2c5f3ec50a33b44b
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
   responders (3.2.1) sha256=c2772970cbda654c0e772d852e5a851e82cd8e96f5fa958650861ba75b8ffa84

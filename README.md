@@ -120,6 +120,20 @@ Any of those changes also touches the parent recording, so a fragment cache keye
 
 Press Kits owns who can see a recording. This gem does not. The data a host reads is in [`docs/integration_plan.md`](docs/integration_plan.md).
 
+## Admin
+
+Recording Studio Admin 2.23.0 or newer can show an Embargoes section. The screen lists every item with a hold: the item, who set the hold, the release time in its time zone, and whether the hold is still ahead, already released, or turned off. A chart above the list counts new holds per day. The same chart sits on the section and links back to the screen.
+
+The section stays off until the admin root enables it:
+
+```ruby
+recording_studio_admin_sections do
+  section :embargoes
+end
+```
+
+Embargo does not depend on Admin to boot. A host without that gem is unchanged. An older Admin gem raises when Embargo loads, because the screen uses the 2.23 filter and chart helpers.
+
 ## Install
 
 ```bash
@@ -133,7 +147,7 @@ Migration details are in [`MIGRATION_NOTES.md`](MIGRATION_NOTES.md).
 
 ## Dummy app
 
-The dummy app pins Recording Studio GitHub tag `v7.8.0` (`~> 7.8`), Accessible GitHub tag `v0.55.0` (`>= 0.45.1`), Root Switchable GitHub tag `v0.16.1`, Metrics GitHub tag `v0.9.2`, Cache GitHub tag `v0.7.1`, Trashable GitHub tag `v1.2.3`, and FlatPack GitHub tag `v0.2.0` (`~> 0.2`). The root Gemfile uses the same Recording Studio tag and FlatPack tag. The gemspec requires `recording_studio >= 7.0`, `< 8.0` and does not depend on Trashable. Accessible `0.55.0` does not depend on Trashable. Root Switchable `0.16.1` needs Accessible `>= 0.44`, Cache `>= 0.5`, and Metrics `>= 0.9`. Trashable is `require: false` because Accessible loads only its query helpers. Hosts that have not yet run the Recording Studio 7.4, 7.5, and 7.7 migrations must run them. Hosts moving to FlatPack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy sets `config.authorize_write` so a present actor can write. Recording Studio 6.5 and newer refuses a write that has no authorizer or no actor. `config.layout` defaults to `nil`, which follows `RecordingStudio.configuration.layout` and then `"recording_studio/default_layout"`. The home page shows the embargo notice at the default size and at `:sm` for the seeded page. A More menu opens the editor in a host modal. "Open embargo page" opens the same editor as a page.
+The dummy app pins Recording Studio GitHub tag `v7.8.0` (`~> 7.8`), Accessible GitHub tag `v0.55.0` (`>= 0.45.1`), Root Switchable GitHub tag `v0.16.1`, Metrics GitHub tag `v0.9.2`, Cache GitHub tag `v0.7.1`, Trashable GitHub tag `v1.2.3`, Logs GitHub tag `v0.9.0`, Admin GitHub tag `v2.23.0`, and FlatPack GitHub tag `v0.2.0` (`~> 0.2`). The root Gemfile uses the same Recording Studio tag and FlatPack tag, and pins Admin `v2.23.0` so the development dependency can resolve. Admin is not a runtime dependency. The gemspec requires `recording_studio >= 7.0`, `< 8.0` and does not depend on Trashable. Accessible `0.55.0` does not depend on Trashable. Root Switchable `0.16.1` needs Accessible `>= 0.44`, Cache `>= 0.5`, and Metrics `>= 0.9`. Trashable is `require: false` because Accessible loads only its query helpers. Hosts that have not yet run the Recording Studio 7.4, 7.5, and 7.7 migrations must run them. Hosts moving to FlatPack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy sets `config.authorize_write` so a present actor can write. Recording Studio 6.5 and newer refuses a write that has no authorizer or no actor. `config.layout` defaults to `nil`, which follows `RecordingStudio.configuration.layout` and then `"recording_studio/default_layout"`. The home page shows the embargo notice at the default size and at `:sm` for the seeded page. A More menu opens the editor in a host modal. "Open embargo page" opens the same editor as a page.
 
 ```bash
 cd test/dummy
@@ -141,6 +155,6 @@ bin/rails db:setup
 bin/dev
 ```
 
-Sign in as `admin@admin.com` / `Password`. The home page opens the embargo editor for the seeded page inside a Flatpack modal. `/recording_studio` redirects to `/`.
+Sign in as `admin@admin.com` / `Password`. The home page opens the embargo editor for the seeded page inside a Flatpack modal. `/admin` lists the Embargoes section, and that section shows the new-holds chart. `/recording_studio` redirects to `/`.
 
 Authenticated pages use `recording_studio_layout`. With `config.layout` left at `nil`, that is Recording Studio's default layout. Devise keeps its own sign-in layout. Set `config.layout` to a layout name, `false`, or `->(controller:) { ... }` when a host wants a different shell.

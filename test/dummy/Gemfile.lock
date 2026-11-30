@@ -17,6 +17,20 @@ GIT
       recording_studio (>= 7.7.0, < 8.0)
 
 GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_admin.git
+  revision: e1d35765cb76ce88d63432f221953f34838fc903
+  tag: v2.23.0
+  specs:
+    recording_studio_admin (2.23.0)
+      flat_pack (>= 0.1.341)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0.0, < 8.0)
+      recording_studio_accessible (>= 0.43.1, < 2.0)
+      recording_studio_logs (>= 0.4.1, < 2.0)
+      recording_studio_trashable (>= 0.16.1, < 2.0)
+      view_component (>= 4.14, < 5)
+
+GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_cache.git
   revision: 4327a14a13ff90edd5ec71d6d8001f1a8917933e
   tag: v0.7.1
@@ -24,6 +38,16 @@ GIT
     recording_studio_cache (0.7.1)
       rails (>= 8.1.0)
       recording_studio (>= 7.0, < 8.0)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_logs.git
+  revision: bd39e2691f888af2d9a317553cd892a1b92428d1
+  tag: v0.9.0
+  specs:
+    recording_studio_logs (0.9.0)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+      recording_studio_metrics (>= 0.9.0, < 1.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_metrics.git
@@ -73,7 +97,7 @@ GIT
 PATH
   remote: ../..
   specs:
-    recording_studio_embargo (0.13.1)
+    recording_studio_embargo (0.14.0)
       flat_pack (>= 0.1.335)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
@@ -495,8 +519,10 @@ DEPENDENCIES
   rails (~> 8.1.1)
   recording_studio (~> 7.8)!
   recording_studio_accessible (~> 0.55)!
+  recording_studio_admin!
   recording_studio_cache!
   recording_studio_embargo!
+  recording_studio_logs (~> 0.9)!
   recording_studio_metrics!
   recording_studio_root_switchable!
   recording_studio_trashable!
@@ -627,8 +653,10 @@ CHECKSUMS
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   recording_studio (7.8.0)
   recording_studio_accessible (0.55.0)
+  recording_studio_admin (2.23.0)
   recording_studio_cache (0.7.1)
-  recording_studio_embargo (0.13.1)
+  recording_studio_embargo (0.14.0)
+  recording_studio_logs (0.9.0)
   recording_studio_metrics (0.9.2)
   recording_studio_root_switchable (0.16.1)
   recording_studio_trashable (1.2.3)
