@@ -97,7 +97,7 @@ GIT
 PATH
   remote: ../..
   specs:
-    recording_studio_embargo (0.12.0)
+    recording_studio_embargo (0.14.0)
       flat_pack (>= 0.1.335)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
@@ -656,7 +656,7 @@ CHECKSUMS
   recording_studio_accessible (0.55.0)
   recording_studio_admin (2.23.0)
   recording_studio_cache (0.7.1)
-  recording_studio_embargo (0.12.0)
+  recording_studio_embargo (0.14.0)
   recording_studio_logs (0.9.0)
   recording_studio_metrics (0.9.2)
   recording_studio_root_switchable (0.16.1)

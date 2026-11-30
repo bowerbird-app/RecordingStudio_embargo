@@ -7,11 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.12.0] - 2026-11-30
+## [0.14.0] - 2026-11-30
 
 ### Added
 
-- An Embargoes admin section, screen, and widget when Recording Studio Admin 2.23.0 or newer is loaded. The screen charts new embargoes per day and lists each embargo with the item, who set it, the release time, and whether it is still ahead, already released, or turned off. The widget shows the same last-30-days chart and links to the screen.
+- An Embargoes admin section, a screen with a chart of new embargoes per day and a table of embargoed items, and a New embargoes widget. The section registers only when RecordingStudio_admin 2.23.0 or newer is loaded. The table lists the item, who set the embargo, the release time, and whether it is still ahead, already released, or turned off. The widget shows the same last-30-days chart and links to the screen.
 
 ### Upgrade
 
@@ -360,7 +360,8 @@ No change for hosts that open the editor as a page. To drop it into a dialog, ad
 
 - Default editor copy is plain press-kit language in `config/locales/en.yml`, so a host can override the subtitle and help text.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.12.0...v0.12.1
