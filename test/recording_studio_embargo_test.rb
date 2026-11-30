@@ -179,7 +179,9 @@ class RecordingStudioEmbargoTest < Minitest::Test
     refute_includes gemfile, 'tag: "v4.2.2"'
     refute_includes gemfile, 'tag: "v4.2.1"'
     refute_includes gemfile, 'tag: "v4.2.0"'
-    refute_includes gemfile, 'tag: "v0.9.0"'
+    assert_includes gemfile,
+                    'gem "recording_studio_logs", "~> 0.9", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"'
+    assert_equal 1, gemfile.scan('tag: "v0.9.0"').size
     refute_includes gemfile, 'tag: "v0.5.0"'
     refute_includes gemfile, 'tag: "v0.1.177"'
     refute_includes gemfile, 'tag: "v0.1.133"'
@@ -299,7 +301,8 @@ class RecordingStudioEmbargoTest < Minitest::Test
     assert_includes initializer_source, "config.authorize_write = ->(actor:, **) { actor.present? }"
     refute_includes initializer_source, "allow_unauthorized_writes"
     assert_includes initializer_source, "config.require_recordable_declarations = true"
-    assert_includes initializer_source, "config.recordable_types = [ \"Workspace\", \"Folder\", \"Page\" ]"
+    assert_includes initializer_source,
+                    "config.recordable_types = [ \"Workspace\", \"Folder\", \"Page\", \"AdminRoot\" ]"
     refute_includes initializer_source, "config.include_children"
     refute_includes initializer_source, "config.features."
     refute_includes initializer_source, "v3"

@@ -21,6 +21,9 @@ gem "recording_studio_metrics", github: "bowerbird-app/RecordingStudio_metrics",
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.23.0"
 gem "recording_studio_logs", "~> 0.9", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"
 
+# Action Cable allows websocket-driver >= 0.6.1. 0.8.2 is GHSA-pf93-24xc-xgxc.
+gem "websocket-driver", ">= 0.9.0"
+
 # Devise authentication
 gem "devise"
 
