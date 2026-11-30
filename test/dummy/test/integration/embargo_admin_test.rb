@@ -26,10 +26,21 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     @root = RecordingStudio.create_root_recording!(workspace, actor: @owner)
     RecordingStudioAccessible.bootstrap_owner_access!(recording: @root, actor: @owner)
     RecordingStudioAccessible.grant_access(recording: @root, actor: @editor, role: :admin, manager_actor: @owner)
+    # Seeds committed before the suite must not land in the last-30-days chart.
+    RecordingStudioEmbargo::Embargo.update_all(created_at: 90.days.ago, updated_at: 90.days.ago)
 
     admin_recordable = AdminRoot.find_or_create_by!(name: "Admin")
-    @admin_root = RecordingStudio.create_root_recording!(admin_recordable, actor: @owner)
-    RecordingStudioAccessible.bootstrap_owner_access!(recording: @admin_root, actor: @owner)
+    @admin_root = RecordingStudio::Recording.kept.find_by(recordable: admin_recordable)
+    if @admin_root.nil?
+      @admin_root = RecordingStudio.create_root_recording!(admin_recordable, actor: @owner)
+      RecordingStudioAccessible.bootstrap_owner_access!(recording: @admin_root, actor: @owner)
+    elsif !RecordingStudioAccessible.authorized?(actor: @owner, recording: @admin_root, role: :view)
+      # db:prepare can seed this root for admin@admin.com before the suite runs.
+      manager = User.find_by!(email: "admin@admin.com")
+      RecordingStudioAccessible.grant_access(
+        recording: @admin_root, actor: @owner, role: :admin, manager_actor: manager
+      )
+    end
 
     @active = hold("Launch notes", days_ago: 1, zone: "America/New_York", actor: @owner, state: :active)
     @lifted = hold("Press release", days_ago: 4, zone: "America/Chicago", actor: @editor, state: :lifted)
