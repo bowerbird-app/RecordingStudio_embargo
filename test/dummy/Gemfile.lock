@@ -17,6 +17,20 @@ GIT
       recording_studio (>= 7.7.0, < 8.0)
 
 GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_admin.git
+  revision: e1d35765cb76ce88d63432f221953f34838fc903
+  tag: v2.23.0
+  specs:
+    recording_studio_admin (2.23.0)
+      flat_pack (>= 0.1.341)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0.0, < 8.0)
+      recording_studio_accessible (>= 0.43.1, < 2.0)
+      recording_studio_logs (>= 0.4.1, < 2.0)
+      recording_studio_trashable (>= 0.16.1, < 2.0)
+      view_component (>= 4.14, < 5)
+
+GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_cache.git
   revision: 4327a14a13ff90edd5ec71d6d8001f1a8917933e
   tag: v0.7.1
@@ -24,6 +38,16 @@ GIT
     recording_studio_cache (0.7.1)
       rails (>= 8.1.0)
       recording_studio (>= 7.0, < 8.0)
+
+GIT
+  remote: https://github.com/bowerbird-app/RecordingStudio_logs.git
+  revision: bd39e2691f888af2d9a317553cd892a1b92428d1
+  tag: v0.9.0
+  specs:
+    recording_studio_logs (0.9.0)
+      rails (~> 8.1.0)
+      recording_studio (>= 7.0, < 8.0)
+      recording_studio_metrics (>= 0.9.0, < 1.0)
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_metrics.git
@@ -73,7 +97,7 @@ GIT
 PATH
   remote: ../..
   specs:
-    recording_studio_embargo (0.13.1)
+    recording_studio_embargo (0.12.0)
       flat_pack (>= 0.1.335)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
@@ -461,10 +485,10 @@ GEM
       actionview (>= 8.0.0)
       bindex (>= 0.4.0)
       railties (>= 8.0.0)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.1)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     zeitwerk (2.8.3)
 
 PLATFORMS
@@ -495,8 +519,10 @@ DEPENDENCIES
   rails (~> 8.1.1)
   recording_studio (~> 7.8)!
   recording_studio_accessible (~> 0.55)!
+  recording_studio_admin!
   recording_studio_cache!
   recording_studio_embargo!
+  recording_studio_logs (~> 0.9)!
   recording_studio_metrics!
   recording_studio_root_switchable!
   recording_studio_trashable!
@@ -512,6 +538,7 @@ DEPENDENCIES
   tzinfo-data
   view_component (= 4.19.0)
   web-console
+  websocket-driver (>= 0.9.0)
 
 CHECKSUMS
   action_text-trix (2.1.19) sha256=7012f59421009cf284aa651294896414d653a61a2417c9b8714c8476d2f74009
@@ -627,8 +654,10 @@ CHECKSUMS
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   recording_studio (7.8.0)
   recording_studio_accessible (0.55.0)
+  recording_studio_admin (2.23.0)
   recording_studio_cache (0.7.1)
-  recording_studio_embargo (0.13.1)
+  recording_studio_embargo (0.12.0)
+  recording_studio_logs (0.9.0)
   recording_studio_metrics (0.9.2)
   recording_studio_root_switchable (0.16.1)
   recording_studio_trashable (1.2.3)
@@ -675,8 +704,8 @@ CHECKSUMS
   view_component (4.19.0) sha256=e75d3d5cf1f56c47118752436173e0d417d31ce79412919bc4232060257fe615
   warden (1.2.9) sha256=46684f885d35a69dbb883deabf85a222c8e427a957804719e143005df7a1efd0
   web-console (4.3.0) sha256=e13b71301cdfc2093f155b5aa3a622db80b4672d1f2f713119cc7ec7ac6a6da4
-  websocket-driver (0.8.2) sha256=97c556b019bf3410b4961002ac501621e9322d3f8a7bc02161a09301cc4c4146
-  websocket-extensions (0.1.5) sha256=1c6ba63092cda343eb53fc657110c71c754c56484aad42578495227d717a8241
+  websocket-driver (0.9.1) sha256=8b6c5c0834f77f53b86d486cc761c99d60df807a8264267ea52fca0da660bb1e
+  websocket-extensions (0.3.0) sha256=1492aabd79218294b564e67e9ee6a90abdac1a2981d35a49848bbc39754f0752
   zeitwerk (2.8.3) sha256=2c85125a8467ce069e20123d1e709a08955c9d29c118c25b46b7b7fafdbb92e5
 
 BUNDLED WITH

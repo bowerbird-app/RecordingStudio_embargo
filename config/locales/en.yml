@@ -22,6 +22,16 @@ en:
       title: Embargoed until %{time}
       subtitle: Not for publication until embargo lifts.
       time_format: "%-d %b %Y, %-l:%M %p %Z"
+    admin:
+      new_embargoes: New embargoes
+      embargoed_items: Embargoed items
+      subtitle: Items under embargo until their release time.
+      series: Embargoes
+      see_every_embargo: See every embargo
+      widget_description: Embargoes created, one bar per day.
+      widget_info: An embargo keeps an item private until the release time.
+      chart_subtitle: How many embargoes started each day.
+      status_tooltip: Active means the release time is still ahead. Lifted means that time has passed. Cancelled means the embargo was turned off.
     errors:
       unauthorized: You are not allowed to change this embargo.
       parent_required: A recording is required.

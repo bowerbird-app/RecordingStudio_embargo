@@ -2,6 +2,12 @@
 
 RecordingStudioAccessible.configure do |config|
   config.access_actor_types = [ "User" ]
+  config.admin_root_resolver = lambda do
+    recordable = AdminRoot.find_by(name: "Admin")
+    next if recordable.nil?
+
+    RecordingStudio::Recording.kept.find_by(recordable: recordable)
+  end
   config.action_audiences[:"pages.show"] = {
     allowed: %i[public signed_in granted],
     default: :public,

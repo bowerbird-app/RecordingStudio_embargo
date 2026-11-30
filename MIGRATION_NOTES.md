@@ -16,6 +16,10 @@ Page headings are `content_for :title` and `content_for :subtitle`. Back and clo
 
 Publishable, Downloadable, and Presskits are optional. Embargo does not read their tables.
 
+## Admin
+
+No migration. Recording Studio Admin 2.23.0 or newer loads an Embargoes section from this gem. It stays hidden until the admin root enables `section :embargoes`. The screen reads the existing embargo row (`enabled`, `lifts_at`, `time_zone`) and does not add columns. An embargo that is turned off is Cancelled. An embargo whose release time has passed is Lifted. An embargo whose release time is still ahead is Active. Hosts without Admin skip the section. An older Admin gem raises `RecordingStudioEmbargo::ConfigurationError` when this gem loads.
+
 ## Schema
 
 `recording_studio_embargo_embargoes` stores `enabled`, `lifts_at`, `time_zone`, and `accepts_early_access_requests` (boolean). `accepts_early_access_requests` means people without access can ask for early access. It does not change who can see the recording. The row is a child recordable. There is no unique index on the embargo recording. `Services::Embargoes::Upsert` locks the parent and uses `Recording.kept` to revise the kept embargo child, or to record a new one when none is kept. A trashed embargo does not block a new one once a filter excludes it from `kept`. With no filter registered, `kept` still includes that row and the save revises it. Revisions reuse the kept recording. `index_rs_embargo_child_per_parent` is dropped if an older install created it. There is no production data to backfill. Preview and hidden are not stored here.

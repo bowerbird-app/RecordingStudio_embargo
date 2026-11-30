@@ -14,4 +14,6 @@ module RecordingStudioEmbargo
   end
 
   class Invalid < Error; end
+
+  class ConfigurationError < Error; end
 end
