@@ -87,6 +87,18 @@ class AttributesTest < Minitest::Test
     assert_equal Time.utc(2026, 12, 1, 1, 0, 0), parsed[:lifts_at]
   end
 
+  def test_manila_aliases_parse_as_asia_manila
+    ["Manila", "manila", " MANILA "].each do |name|
+      parsed = RecordingStudioEmbargo::Attributes.parse(
+        parent_recording: FakeParent.new(nil),
+        raw: { lifts_at: "2026-12-01 09:00", time_zone: name }
+      )
+
+      assert_equal "Asia/Manila", parsed[:time_zone], name.inspect
+      assert_equal Time.utc(2026, 12, 1, 1, 0, 0), parsed[:lifts_at], name.inspect
+    end
+  end
+
   def test_invalid_lifts_at_string_is_rejected
     error = assert_raises(RecordingStudioEmbargo::Invalid) do
       RecordingStudioEmbargo::Attributes.parse(
