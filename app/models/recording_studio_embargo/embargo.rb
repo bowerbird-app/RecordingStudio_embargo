@@ -19,19 +19,19 @@ module RecordingStudioEmbargo
     def apply_configuration!(attrs)
       self.enabled = attrs.fetch(:enabled)
       self.lifts_at = attrs[:lifts_at]
-      self.time_zone = attrs[:time_zone].presence || "UTC"
+      self.time_zone = Attributes.canonical_time_zone(attrs[:time_zone]).presence || "UTC"
       self.accepts_early_access_requests = attrs[:accepts_early_access_requests] ? true : false
     end
 
     def effective_zone
-      ActiveSupport::TimeZone[time_zone] || ActiveSupport::TimeZone["UTC"]
+      Attributes.zone_for(time_zone)
     end
 
     private
 
     def time_zone_is_known
       return if time_zone.blank?
-      return if ActiveSupport::TimeZone[time_zone]
+      return if ActiveSupport::TimeZone[Attributes.canonical_time_zone(time_zone)]
 
       errors.add(:time_zone, Copy.t("errors.time_zone_invalid"))
     end

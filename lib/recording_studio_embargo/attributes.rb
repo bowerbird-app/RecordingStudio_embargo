@@ -3,9 +3,21 @@
 module RecordingStudioEmbargo
   class Attributes
     KEYS = %i[enabled lifts_at time_zone accepts_early_access_requests].freeze
+    TIME_ZONE_ALIASES = { "manila" => "Asia/Manila" }.freeze
 
     def self.parse(parent_recording:, raw:)
       new(parent_recording, raw).parse
+    end
+
+    def self.canonical_time_zone(value)
+      return value if value.blank?
+
+      text = value.to_s.strip
+      TIME_ZONE_ALIASES.fetch(text.downcase, text)
+    end
+
+    def self.zone_for(value)
+      ActiveSupport::TimeZone[canonical_time_zone(value)] || ActiveSupport::TimeZone["UTC"]
     end
 
     def self.calendar_date?(value)
@@ -53,7 +65,7 @@ module RecordingStudioEmbargo
     def assign_time_zone(merged)
       return unless raw.key?(:time_zone)
 
-      merged[:time_zone] = raw[:time_zone].presence || merged[:time_zone]
+      merged[:time_zone] = self.class.canonical_time_zone(raw[:time_zone]).presence || merged[:time_zone]
     end
 
     def assign_accepts_early_access_requests(merged)
@@ -75,7 +87,7 @@ module RecordingStudioEmbargo
       text = value.to_s
       raise Invalid, Copy.t("errors.lifts_at_invalid") unless self.class.calendar_date?(text)
 
-      zone = ActiveSupport::TimeZone[time_zone.to_s] || ActiveSupport::TimeZone["UTC"]
+      zone = self.class.zone_for(time_zone)
       parsed = zone_parse(text, zone)
       raise Invalid, Copy.t("errors.lifts_at_invalid") if parsed.blank? || shifted_wall_time?(parsed, value, zone)
 

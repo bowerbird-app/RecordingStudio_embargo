@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-04
+
+### Fixed
+
+- `Manila` is accepted as `Asia/Manila` in any case, including surrounding spaces. Setting an embargo with that city name no longer fails as an unknown time zone, and later reads no longer fall back to UTC.
+
+### Upgrade
+
+No migration. New and updated embargoes store `Asia/Manila`. Existing `Asia/Manila` values are unchanged. A stored `Manila` still resolves as `Asia/Manila` when the embargo is read.
+
 ## [0.14.0] - 2026-11-30
 
 ### Added
@@ -360,7 +370,8 @@ No change for hosts that open the editor as a page. To drop it into a dialog, ad
 
 - Default editor copy is plain press-kit language in `config/locales/en.yml`, so a host can override the subtitle and help text.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.12.1...v0.13.0
