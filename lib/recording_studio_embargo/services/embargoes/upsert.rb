@@ -18,6 +18,7 @@ module RecordingStudioEmbargo
         attr_reader :parent_recording, :attributes, :actor
 
         def perform
+          EmbargoChildren.forget(parent_recording)
           raise Unauthorized, Copy.t("errors.unauthorized") unless authorized?
 
           raise_unless_manage_gate_allows!

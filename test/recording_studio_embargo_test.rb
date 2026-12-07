@@ -4,7 +4,8 @@ require "test_helper"
 
 class RecordingStudioEmbargoTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.14.1", ::RecordingStudioEmbargo::VERSION
+    assert_equal "0.14.2", ::RecordingStudioEmbargo::VERSION
+    assert_respond_to RecordingStudioEmbargo, :preload_embargo_children
   end
 
   def test_editor_frame_support_does_not_know_about_modals
@@ -61,6 +62,7 @@ class RecordingStudioEmbargoTest < Minitest::Test
   def test_kept_replaces_hand_written_trashed_filters
     root = File.expand_path("..", __dir__)
     extensions = File.read(File.join(root, "lib/recording_studio_embargo/recording_extensions.rb"))
+    children = File.read(File.join(root, "lib/recording_studio_embargo/embargo_children.rb"))
     migration = File.read(File.join(root, "db/migrate/20261012130000_create_recording_studio_embargo_embargoes.rb"))
     dummy_migration = File.read(
       File.join(root, "test/dummy/db/migrate/20261012130000_create_recording_studio_embargo_embargoes.rb")
@@ -68,8 +70,9 @@ class RecordingStudioEmbargoTest < Minitest::Test
     home = File.read(File.join(root, "test/dummy/app/controllers/home_controller.rb"))
     seeds = File.read(File.join(root, "test/dummy/db/seeds.rb"))
 
-    assert_includes extensions, ".kept.first"
+    assert_includes children, ".kept.first"
     refute_includes extensions, "trashed_at"
+    refute_includes children, "Rails.cache"
     refute_includes extensions, "column_names"
     drop_index = File.read(File.join(root, "db/migrate/20261114103000_remove_unique_embargo_child_per_parent.rb"))
     dummy_drop_index = File.read(

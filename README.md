@@ -8,6 +8,8 @@ Recording Studio capability that stores an embargo on a recording: whether it is
 
 `recording.embargo_active?(at = Time.current)` is true while that embargo is enabled and `lifts_at` is still ahead. `RecordingStudioEmbargo.embargoed?(recording)` is the same check.
 
+`RecordingStudioEmbargo.preload_embargo_children(recordings)` loads the kept embargo child for every recording in the list, then the embargo rows. For the rest of the request, `current_embargo`, `embargo_active?`, and `embargo_child_recording` read that memo. A recording whose `child_recordings` association is already loaded answers from those rows, which keeps an empty list off the per-kit lookup. The memo clears at the end of the request. `embargo_set!` and `embargo_cancel!` drop that recording from the memo before they read or write.
+
 `accepts_early_access_requests` means people without access can ask for early access. It does not change who can see the recording.
 
 `RecordingStudioEmbargo::Cache.key(recording, at: Time.current)` is the embargo id, `enabled`, and `lifts_at`. It does not include the recording id, an actor, an action, or a visibility answer. `at:` does not change the key: `Cache.stamp` receives that time and ignores it. Callers namespace the key with their own recording or resource identity. `Cache.expires_in(recording, at:)` is the TTL, the seconds left until `lifts_at` while the embargo is active, and nil otherwise. `at:` on `expires_in` is the moment that remaining time is measured from.

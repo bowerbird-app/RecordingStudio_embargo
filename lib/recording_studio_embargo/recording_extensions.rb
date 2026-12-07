@@ -5,7 +5,7 @@ module RecordingStudioEmbargo
     def embargo_child_recording
       return unless respond_to?(:child_recordings)
 
-      child_recordings.of_type(RecordingStudioEmbargo::Embargo).kept.first
+      EmbargoChildren.read(self)
     end
 
     def current_embargo

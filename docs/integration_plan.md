@@ -22,6 +22,8 @@ embargo.accepts_early_access_requests?
 
 `RecordingStudioEmbargo.embargoed?(recording)` is the same check as `embargo_active?`.
 
+`RecordingStudioEmbargo.preload_embargo_children(recordings)` loads those kept children for the list once, then the embargo rows. Later reads in the same request use that memo. A recording whose `child_recordings` association is already loaded answers from those rows. The memo clears at the end of the request. `embargo_set!` and `embargo_cancel!` drop that recording from the memo before they read or write.
+
 Embargo does not decide what a copy keeps. `RecordingStudioEmbargo.can_manage?(recording:, actor:)` is true when the actor passes the Accessible manage role and `embargo.manage`. To keep the window, call `embargo_set!` on the copy with the source's `lifts_at`, `time_zone`, and `accepts_early_access_requests`. `revise` on the same child keeps history.
 
 ## Opt in
