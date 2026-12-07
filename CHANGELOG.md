@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-07
+
+### Fixed
+
+- A list of recordings reads its embargo children in a constant number of queries. `RecordingStudioEmbargo.preload_embargo_children(recordings)` loads the kept embargo child for every recording in the list, then the embargo rows. `current_embargo`, `embargo_active?`, and `embargo_child_recording` use that memo for the rest of the request. A recording whose `child_recordings` association is already loaded answers from those rows. Discarded children stay out. An expired or cancelled embargo still returns the same row, release time, and time zone.
+
+### Upgrade
+
+No migration. Reads of one recording are unchanged. Before a list, call `RecordingStudioEmbargo.preload_embargo_children(recordings)`. The memo lasts for the request and clears when the request ends. `embargo_set!` and `embargo_cancel!` drop that recording from the memo before they read or write. This does not use a shared cache.
+
 ## [0.14.1] - 2026-12-04
 
 ### Fixed
@@ -370,7 +380,8 @@ No change for hosts that open the editor as a page. To drop it into a dialog, ad
 
 - Default editor copy is plain press-kit language in `config/locales/en.yml`, so a host can override the subtitle and help text.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.2...HEAD
+[0.14.2]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.13.0...v0.13.1

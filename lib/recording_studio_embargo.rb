@@ -13,6 +13,7 @@ require "recording_studio_embargo/manage_authorization"
 require "recording_studio_embargo/manage_refusal"
 require "recording_studio_embargo/host_refresh"
 require "recording_studio_embargo/editor"
+require "recording_studio_embargo/embargo_children"
 require "recording_studio_embargo/recording_extensions"
 require "recording_studio_embargo/lifecycle"
 require "recording_studio_embargo/services/embargoes/upsert"
@@ -67,6 +68,10 @@ module RecordingStudioEmbargo
 
     def cache_expires_in(...)
       Cache.expires_in(...)
+    end
+
+    def preload_embargo_children(recordings)
+      EmbargoChildren.preload(recordings)
     end
 
     def embargoed?(recording)
