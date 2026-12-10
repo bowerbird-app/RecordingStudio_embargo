@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEmbargoTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.14.2", ::RecordingStudioEmbargo::VERSION
+    assert_equal "0.15.0", ::RecordingStudioEmbargo::VERSION
     assert_respond_to RecordingStudioEmbargo, :preload_embargo_children
   end
 
@@ -105,7 +105,7 @@ class RecordingStudioEmbargoTest < Minitest::Test
   def test_gemspec_requires_recording_studio_7
     gemspec = File.read(File.expand_path("../recording_studio_embargo.gemspec", __dir__))
 
-    assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.12", "< 8.0"'
     refute_includes gemspec, "recording_studio_trashable"
     assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.1.335"'
     refute_includes gemspec, 'spec.add_dependency "view_component"'
@@ -140,8 +140,9 @@ class RecordingStudioEmbargoTest < Minitest::Test
   def test_dummy_gemfile_pins_current_github_tags
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_includes gemfile, 'gem "recording_studio", "~> 7.8"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
+    assert_includes gemfile, 'gem "recording_studio", "~> 7.12"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.12.0"'
+    refute_includes gemfile, 'tag: "v7.8.0"'
     refute_includes gemfile, 'tag: "v7.7.1"'
     refute_includes gemfile, 'tag: "v7.3.0"'
     refute_includes gemfile, 'tag: "v4.5.0"'
@@ -161,8 +162,9 @@ class RecordingStudioEmbargoTest < Minitest::Test
     refute_includes gemfile, 'tag: "v1.2.0"'
     refute_includes gemfile, 'tag: "v1.0.0"'
     root_gemfile = File.read(File.expand_path("../Gemfile", __dir__))
-    assert_includes root_gemfile, 'gem "recording_studio", "~> 7.8"'
-    assert_includes root_gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
+    assert_includes root_gemfile, 'gem "recording_studio", "~> 7.12"'
+    assert_includes root_gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.12.0"'
+    refute_includes root_gemfile, 'tag: "v7.8.0"'
     assert_includes root_gemfile, 'gem "flat_pack", "~> 0.2"'
     assert_includes root_gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.2.0"'
     refute_includes gemfile, "widen_recording_studio_requirement"
@@ -326,7 +328,8 @@ class RecordingStudioEmbargoTest < Minitest::Test
     readme = File.read(File.expand_path("../README.md", __dir__))
 
     assert_includes readme, "RecordingStudio"
-    assert_includes readme, "GitHub tag `v7.8.0`"
+    assert_includes readme, "GitHub tag `v7.12.0`"
+    refute_includes readme, "GitHub tag `v7.8.0`"
     assert_includes readme, "FlatPack GitHub tag `v0.2.0`"
     refute_includes readme, "GitHub tag `v7.7.1`"
     refute_includes readme, "GitHub tag `v7.3.0`"

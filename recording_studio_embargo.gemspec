@@ -26,7 +26,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "flat_pack", ">= 0.1.335"
   spec.add_dependency "rails", "~> 8.1.0"
-  spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"
+  spec.add_dependency "recording_studio", ">= 7.12", "< 8.0"
 
   # Admin is optional. Hosts that do not mount it never load the section.
   # The version constraint stays here. The GitHub source is in the Gemfile

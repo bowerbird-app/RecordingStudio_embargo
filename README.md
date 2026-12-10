@@ -47,7 +47,7 @@ Include `RecordingStudioEmbargo::ApplicationHelper` (the engine does this for ho
 
 Showing the editor, saving an embargo, and clearing one all consult `embargo.manage`. Embargo does not register a check on that gate. With no checks registered, the gate allows, and existing hosts keep the current editor. Accessible's manage role stays a separate check. Both have to allow the change.
 
-A host or another gem registers a check when it wants to refuse management. This plan check sends the visitor to a same-origin path. Put the billing `code` and `details` on the deny so `embargo_set!` and `embargo_cancel!` raise a `RecordingStudio::Denial` MCP and the API already interpret. Embargo drops any other location and responds forbidden. A check that raises, or a deny with no code, is still the permission error.
+A host or another gem registers a check when it wants to refuse management. This plan check sends a full-page visit to a same-origin path. A Turbo Frame request with that same denial renders the denial inside the frame, so a modal can show it instead of leaving the frame empty. Put the billing `code` and `details` on the deny so `embargo_set!` and `embargo_cancel!` raise a `RecordingStudio::Denial` MCP and the API already interpret. The same `details` hash sets the panel words: `title`, `subtitle`, and `button`. Embargo drops any other location and responds forbidden. A check that raises, or a deny with no code, is still the permission error.
 
 ```ruby
 RecordingStudio.register_gate("embargo.manage", "host.plan") do |actor:, recording:, **|
@@ -57,7 +57,13 @@ RecordingStudio.register_gate("embargo.manage", "host.plan") do |actor:, recordi
     RecordingStudio::GateDecision.deny(
       redirect_to: "/plans",
       code: :paywall_locked,
-      details: { message: "Embargoes are on a paid plan.", feature: "embargo" }
+      details: {
+        message: "Embargoes are on a paid plan.",
+        feature: "embargo",
+        title: "Subscription is required",
+        subtitle: "An embargo needs a subscription.",
+        button: "See plans"
+      }
     )
   end
 end
@@ -112,7 +118,7 @@ A Flatpack menu item is enough. The ids below belong to the host:
 <% end %>
 ```
 
-Leave the frame data off the link and it opens the editor as a page. Saving on that page redirects to `return_to`, or back to the editor when `return_to` is missing or not same-origin. Saving inside a frame responds with `turbo_stream.refresh` (`method="morph"`) so the host page renders again. Embargo does not replace the host's markup. A validation error is shown in the same frame.
+Leave the frame data off the link and it opens the editor as a page. Saving on that page redirects to `return_to`, or back to the editor when `return_to` is missing or not same-origin. Saving inside a frame responds with `turbo_stream.refresh` (`method="morph"`) so the host page renders again. Embargo does not replace the host's markup. A validation error is shown in the same frame. A manage-gate denial with a same-origin redirect is shown in that frame too. A full-page visit still redirects. The button on the denial opens the redirect as a full page.
 
 `turbo_stream_from page_recording` is optional. When `config.broadcast_page_refresh` is true (the default) and turbo-rails is loaded, a create, update, cancel, or scheduled lift broadcasts a page refresh on that stream. Set `config.broadcast_page_refresh = false` to keep the notifications and skip the broadcast. The call is skipped when turbo-rails is not loaded.
 
@@ -149,7 +155,7 @@ Migration details are in [`MIGRATION_NOTES.md`](MIGRATION_NOTES.md).
 
 ## Dummy app
 
-The dummy app pins Recording Studio GitHub tag `v7.8.0` (`~> 7.8`), Accessible GitHub tag `v0.55.0` (`>= 0.45.1`), Root Switchable GitHub tag `v0.16.1`, Metrics GitHub tag `v0.9.2`, Cache GitHub tag `v0.7.1`, Trashable GitHub tag `v1.2.3`, Logs GitHub tag `v0.9.0`, Admin GitHub tag `v2.23.0`, and FlatPack GitHub tag `v0.2.0` (`~> 0.2`). The root Gemfile uses the same Recording Studio tag and FlatPack tag, and pins Admin `v2.23.0` so the development dependency can resolve. Admin is not a runtime dependency. The gemspec requires `recording_studio >= 7.0`, `< 8.0` and does not depend on Trashable. Accessible `0.55.0` does not depend on Trashable. Root Switchable `0.16.1` needs Accessible `>= 0.44`, Cache `>= 0.5`, and Metrics `>= 0.9`. Trashable is `require: false` because Accessible loads only its query helpers. Hosts that have not yet run the Recording Studio 7.4, 7.5, and 7.7 migrations must run them. Hosts moving to FlatPack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy sets `config.authorize_write` so a present actor can write. Recording Studio 6.5 and newer refuses a write that has no authorizer or no actor. `config.layout` defaults to `nil`, which follows `RecordingStudio.configuration.layout` and then `"recording_studio/default_layout"`. The home page shows the embargo notice at the default size and at `:sm` for the seeded page. A More menu opens the editor in a host modal. "Open embargo page" opens the same editor as a page.
+The dummy app pins Recording Studio GitHub tag `v7.12.0` (`~> 7.12`), Accessible GitHub tag `v0.55.0` (`>= 0.45.1`), Root Switchable GitHub tag `v0.16.1`, Metrics GitHub tag `v0.9.2`, Cache GitHub tag `v0.7.1`, Trashable GitHub tag `v1.2.3`, Logs GitHub tag `v0.9.0`, Admin GitHub tag `v2.23.0`, and FlatPack GitHub tag `v0.2.0` (`~> 0.2`). The root Gemfile uses the same Recording Studio tag and FlatPack tag, and pins Admin `v2.23.0` so the development dependency can resolve. Admin is not a runtime dependency. The gemspec requires `recording_studio >= 7.12`, `< 8.0` and does not depend on Trashable. Accessible `0.55.0` does not depend on Trashable. Root Switchable `0.16.1` needs Accessible `>= 0.44`, Cache `>= 0.5`, and Metrics `>= 0.9`. Trashable is `require: false` because Accessible loads only its query helpers. Hosts that have not yet run the Recording Studio 7.4, 7.5, and 7.7 migrations must run them. Hosts moving to FlatPack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy sets `config.authorize_write` so a present actor can write. Recording Studio 6.5 and newer refuses a write that has no authorizer or no actor. `config.layout` defaults to `nil`, which follows `RecordingStudio.configuration.layout` and then `"recording_studio/default_layout"`. The home page shows the embargo notice at the default size and at `:sm` for the seeded page. A More menu opens the editor in a host modal. "Open embargo page" opens the same editor as a page.
 
 ```bash
 cd test/dummy

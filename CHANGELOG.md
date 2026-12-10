@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-10
+
+### Added
+
+- A manage-gate denial that carries a same-origin redirect renders inside the requesting Turbo Frame. A full-page visit still redirects. The panel is Recording Studio's gate denial (`recording_studio_deny`): `details[:title]`, `details[:subtitle]`, and `details[:button]` set the words, and blank fields use `recording_studio.gates.denied`. A denial with no same-origin location, a missing manage role, and a missing recording stay forbidden or not found.
+
+### Upgrade
+
+No migration. This gem now requires Recording Studio `>= 7.12`, `< 8.0` (`recording_studio_deny`). Dummy and root Gemfiles pin GitHub tag `v7.12.0`. The dummy lockfile updates `websocket-driver` to 0.9.2, which clears CVE-2026-144293 and CVE-2026-144294 in 0.9.1.
+
+A Turbo Frame that opens the editor, including a modal, shows the denial in that frame instead of following the redirect. Set the panel words on the same `details` hash the gate already returns:
+
+```ruby
+RecordingStudio::GateDecision.deny(
+  redirect_to: "/plans",
+  reason: "plan",
+  details: {
+    title: "Subscription is required",
+    subtitle: "An embargo needs a subscription.",
+    button: "See plans"
+  }
+)
+```
+
+Leave `title`, `subtitle`, or `button` blank and the panel uses Recording Studio's defaults ("You can't open this yet", "Your account doesn't include this.", "See options"). The button opens the redirect as a full page. `details[:display]` of `:page` still asks Turbo to reload the visit, which then redirects. A billing `code` on the same deny is unchanged: `embargo_set!` and `embargo_cancel!` still raise a `RecordingStudio::Denial`.
+
 ## [0.14.2] - 2026-12-07
 
 ### Fixed
@@ -380,7 +406,8 @@ No change for hosts that open the editor as a page. To drop it into a dialog, ad
 
 - Default editor copy is plain press-kit language in `config/locales/en.yml`, so a host can override the subtitle and help text.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.2...v0.15.0
 [0.14.2]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.13.1...v0.14.0
