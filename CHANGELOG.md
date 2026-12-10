@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade
 
-No migration. This gem now requires Recording Studio `>= 7.12`, `< 8.0` (`recording_studio_deny`). Dummy and root Gemfiles pin GitHub tag `v7.12.0`.
+No migration. This gem now requires Recording Studio `>= 7.12`, `< 8.0` (`recording_studio_deny`). Dummy and root Gemfiles pin GitHub tag `v7.12.0`. The dummy lockfile updates `websocket-driver` to 0.9.2, which clears CVE-2026-144293 and CVE-2026-144294 in 0.9.1.
 
 A Turbo Frame that opens the editor, including a modal, shows the denial in that frame instead of following the redirect. Set the panel words on the same `details` hash the gate already returns:
 
