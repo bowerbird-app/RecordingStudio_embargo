@@ -81,6 +81,126 @@ class EmbargoManageGateTest < ActionDispatch::IntegrationTest
     refute @page.embargo_child_recording.events.exists?(action: "embargo_cancelled")
   end
 
+  test "a redirecting gate renders inside a turbo frame and still redirects a full page" do
+    register_check do
+      RecordingStudio::GateDecision.deny(
+        redirect_to: "/docs/install",
+        details: {
+          title: "Subscription is required",
+          subtitle: "An embargo needs a subscription.",
+          button: "See plans"
+        }
+      )
+    end
+    sign_in @owner
+
+    get edit_path
+
+    assert_redirected_to "/docs/install"
+    refute_includes response.body, "Subscription is required"
+
+    get edit_path, headers: frame_headers
+
+    assert_response :success
+    assert_equal "text/html", response.media_type
+    assert_nil response.headers["Location"]
+    assert_select "turbo-frame#pk-editor-xl-screen h3", text: "Subscription is required"
+    assert_includes response.body, "An embargo needs a subscription."
+    assert_select "a[data-turbo-frame='_top'][href='/docs/install']", text: "See plans"
+    refute_includes response.body, "embargo-form"
+    refute_includes response.body, "<html"
+
+    patch update_path, params: embargo_params(time_zone: "America/Chicago"), headers: frame_headers
+
+    assert_response :success
+    assert_select "turbo-frame#pk-editor-xl-screen h3", text: "Subscription is required"
+    assert_equal "America/New_York", @page.reload.current_embargo.time_zone
+
+    patch update_path, params: embargo_params(time_zone: "America/Chicago")
+
+    assert_redirected_to "/docs/install"
+    assert_equal "America/New_York", @page.reload.current_embargo.time_zone
+  end
+
+  test "a turbo frame with no panel words uses the recording studio denial" do
+    register_check { RecordingStudio::GateDecision.deny(redirect_to: "/docs/install") }
+    sign_in @owner
+
+    get edit_path, headers: frame_headers
+
+    assert_response :success
+    assert_select "turbo-frame#pk-editor-xl-screen h3", text: "You can't open this yet"
+    assert_select "turbo-frame#pk-editor-xl-screen p", text: "Your account doesn't include this."
+    assert_select "a[data-turbo-frame='_top'][href='/docs/install']", text: "See options"
+    refute_includes response.body, "embargo-form"
+  end
+
+  test "a turbo frame page display reloads the visit instead of filling the frame" do
+    register_check do
+      RecordingStudio::GateDecision.deny(
+        redirect_to: "/docs/install",
+        details: { display: :page }
+      )
+    end
+    sign_in @owner
+
+    get edit_path, headers: frame_headers
+
+    assert_response :success
+    assert_select "meta[name='turbo-visit-control'][content='reload']"
+    refute_includes response.body, "pk-editor-xl-screen"
+    refute_includes response.body, "embargo-form"
+  end
+
+  test "a top turbo frame still redirects" do
+    register_check { RecordingStudio::GateDecision.deny(redirect_to: "/docs/install") }
+    sign_in @owner
+
+    get edit_path, headers: frame_headers("_top")
+
+    assert_redirected_to "/docs/install"
+  end
+
+  test "a turbo frame without a redirect location stays forbidden" do
+    register_check { false }
+    sign_in @owner
+
+    get edit_path, headers: frame_headers
+
+    assert_response :forbidden
+    refute_includes response.body, "You can't open this yet"
+    refute_includes response.body, "embargo-form"
+
+    patch update_path, params: embargo_params(time_zone: "America/Chicago"), headers: frame_headers
+
+    assert_response :forbidden
+    assert_equal "America/New_York", @page.reload.current_embargo.time_zone
+
+    get recording_studio_embargo.edit_recording_embargo_path("missing"), headers: frame_headers
+
+    assert_response :not_found
+  end
+
+  test "a turbo frame without the manage role stays forbidden" do
+    register_check do
+      RecordingStudio::GateDecision.deny(
+        redirect_to: "/docs/install",
+        details: { title: "Subscription is required" }
+      )
+    end
+    sign_in @stranger
+
+    get edit_path, headers: frame_headers
+
+    assert_response :forbidden
+    refute_includes response.body, "Subscription is required"
+
+    patch update_path, params: embargo_params(time_zone: "America/Chicago"), headers: frame_headers
+
+    assert_response :forbidden
+    assert_equal "America/New_York", @page.reload.current_embargo.time_zone
+  end
+
   test "a same-origin redirect is followed and an off-site redirect is refused" do
     register_check { RecordingStudio::GateDecision.deny(redirect_to: "/docs/install") }
     sign_in @owner
@@ -98,6 +218,11 @@ class EmbargoManageGateTest < ActionDispatch::IntegrationTest
     get edit_path
     assert_response :forbidden
     assert_nil response.headers["Location"]
+
+    get edit_path, headers: frame_headers
+    assert_response :forbidden
+    assert_nil response.headers["Location"]
+    refute_includes response.body, "You can't open this yet"
 
     patch update_path, params: embargo_params(time_zone: "America/Chicago")
     assert_response :forbidden
@@ -227,6 +352,13 @@ class EmbargoManageGateTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def frame_headers(frame_id = "pk-editor-xl-screen")
+    {
+      "Turbo-Frame" => frame_id,
+      "Accept" => "text/html, application/xhtml+xml"
+    }
+  end
 
   def edit_path
     recording_studio_embargo.edit_recording_embargo_path(@page)

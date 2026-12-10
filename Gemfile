@@ -7,7 +7,7 @@ gemspec
 
 # recording_studio is not published to RubyGems; resolve the gemspec pin from GitHub.
 gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"
-gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"
+gem "recording_studio", "~> 7.12", github: "bowerbird-app/RecordingStudio", tag: "v7.12.0"
 gem "view_component", "4.19.0"
 
 # recording_studio_admin is not published to RubyGems. The gemspec development

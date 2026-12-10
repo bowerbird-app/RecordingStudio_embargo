@@ -22,16 +22,16 @@ module RecordingStudioEmbargo
       ReturnTo.path(manage_decision.redirect_to, request: controller.request)
     end
 
+    def manage_decision
+      @manage_decision ||= RecordingStudioEmbargo.manage_decision(recording: recording, actor: actor)
+    end
+
     private
 
     attr_reader :recording, :actor, :controller
 
     def configuration
       RecordingStudioEmbargo.configuration
-    end
-
-    def manage_decision
-      @manage_decision ||= RecordingStudioEmbargo.manage_decision(recording: recording, actor: actor)
     end
   end
 end

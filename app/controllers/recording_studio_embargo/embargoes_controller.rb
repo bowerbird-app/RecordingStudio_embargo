@@ -47,7 +47,9 @@ module RecordingStudioEmbargo
       return head(:forbidden) unless access.management_allowed?
 
       location = access.redirect_path
-      location ? redirect_to(location) : head(:forbidden)
+      return head(:forbidden) if location.blank?
+
+      recording_studio_deny(location, decision: access.manage_decision)
     end
 
     def editor_actor
