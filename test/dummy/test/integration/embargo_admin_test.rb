@@ -26,11 +26,12 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     @root = RecordingStudio.create_root_recording!(workspace, actor: @owner)
     RecordingStudioAccessible.bootstrap_owner_access!(recording: @root, actor: @owner)
     RecordingStudioAccessible.grant_access(recording: @root, actor: @editor, role: :admin, manager_actor: @owner)
-    # Seeds committed before the suite must not land in the last-30-days chart.
-    RecordingStudioEmbargo::Embargo.update_all(created_at: 90.days.ago, updated_at: 90.days.ago)
+    # Dummy seeds can already be committed in the test database. Detach those
+    # embargo recordings so widget counts, chart days, and filtered lists only
+    # see this test's rows. The surrounding test transaction restores them.
     RecordingStudio::Recording.unscoped
                               .where(recordable_type: "RecordingStudioEmbargo::Embargo")
-                              .update_all(created_at: 90.days.ago, updated_at: 90.days.ago)
+                              .update_all(recordable_id: SecureRandom.uuid)
 
     admin_recordable = AdminRoot.find_or_create_by!(name: "Admin")
     @admin_root = RecordingStudio::Recording.kept.find_by(recordable: admin_recordable)
