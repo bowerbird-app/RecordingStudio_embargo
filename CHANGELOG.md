@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-22
+
 ### Added
 
 - Optional Recording Studio Notifications support. When that gem is loaded, Embargo registers `:embargo_lifting_soon` and `:embargo_lifted`. People who can manage the recording are reminded before `lifts_at` and notified when the embargo lifts. `config.lift_reminder_lead_time` defaults to `24.hours`; `nil` or `0` turns reminders off. Hosts can override recipients, the item name, and the link. Embargo does not depend on Notifications to boot.
@@ -411,7 +413,8 @@ No change for hosts that open the editor as a page. To drop it into a dialog, ad
 
 - Default editor copy is plain press-kit language in `config/locales/en.yml`, so a host can override the subtitle and help text.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.2...v0.15.0
 [0.14.2]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.1...v0.14.2
 [0.14.1]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.0...v0.14.1
