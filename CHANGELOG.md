@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-22
+
 ### Changed
 
 - The Embargoes admin section now shows active, lifted, and cancelled counts plus the last-30-days chart. Chart dates, the date-range filter, default sort, and the Created column use the day the embargo was first set. Editing or cancelling an embargo no longer moves that day. No migration.
@@ -417,7 +419,8 @@ No change for hosts that open the editor as a page. To drop it into a dialog, ad
 
 - Default editor copy is plain press-kit language in `config/locales/en.yml`, so a host can override the subtitle and help text.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.2...v0.15.0
 [0.14.2]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.1...v0.14.2
