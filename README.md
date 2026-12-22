@@ -148,7 +148,7 @@ Press Kits owns who can see a recording. This gem does not. The data a host read
 
 ## Admin
 
-Recording Studio Admin 2.23.0 or newer can show an Embargoes section. The screen lists every item under embargo: the item, who set the embargo, the release time in its time zone, and whether the embargo is still ahead, already released, or turned off. A chart above the list counts new embargoes per day. The same chart sits on the section and links back to the screen.
+Recording Studio Admin 2.23.0 or newer can show an Embargoes section. The section shows four signals: how many embargoes are still active, how many have lifted, how many were cancelled, and a last-30-days chart of when each embargo started. The chart subtitle is the all-time total. Each count opens the screen filtered to that status. The chart opens the full screen. The screen lists every item under embargo: the item, who set the embargo, the release time in its time zone, and whether the embargo is still ahead, already released, or turned off. Dates on the chart, the date filter, the default sort, and the Created column use the day the embargo was first set. Editing or cancelling an embargo does not move that day.
 
 The section stays off until the admin root enables it:
 
@@ -181,6 +181,6 @@ bin/rails db:setup
 bin/dev
 ```
 
-Sign in as `admin@admin.com` / `Password`. The home page opens the embargo editor for the seeded page inside a Flatpack modal. `/admin` lists the Embargoes section, and that section shows the new-embargoes chart. `/recording_studio` redirects to `/`.
+Sign in as `admin@admin.com` / `Password`. The home page opens the embargo editor for the seeded page inside a Flatpack modal. `/admin` lists the Embargoes section, and that section shows active, lifted, and cancelled counts plus the over-time chart. `/recording_studio` redirects to `/`.
 
 Authenticated pages use `recording_studio_layout`. With `config.layout` left at `nil`, that is Recording Studio's default layout. Devise keeps its own sign-in layout. Set `config.layout` to a layout name, `false`, or `->(controller:) { ... }` when a host wants a different shell.

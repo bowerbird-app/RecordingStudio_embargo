@@ -37,12 +37,22 @@ en:
         body: "The embargo on %{item} lifted at %{time}."
         trigger: Sent when an embargo lifts.
     admin:
-      new_embargoes: New embargoes
       embargoed_items: Embargoed items
       subtitle: Items under embargo until their release time.
       series: Embargoes
       see_every_embargo: See every embargo
-      widget_description: Embargoes created, one bar per day.
+      active_embargoes: Active embargoes
+      lifted: Lifted
+      cancelled: Cancelled
+      see_active: See active embargoes
+      see_lifted: See lifted embargoes
+      see_cancelled: See cancelled embargoes
+      active_info: The release time is still ahead.
+      lifted_info: The release time has passed.
+      cancelled_info: The embargo was turned off.
+      over_time: Embargoes over time
+      over_time_subtitle: "%{count} all time"
+      widget_description: "%{count} all time. One bar per day for the last 30 days."
       widget_info: An embargo keeps an item private until the release time.
       chart_subtitle: How many embargoes started each day.
       status_tooltip: Active means the release time is still ahead. Lifted means that time has passed. Cancelled means the embargo was turned off.

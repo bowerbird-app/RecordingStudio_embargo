@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# One registration unit: the screen, the section, and the widget.
+# One registration unit: the screen, the section, and the widgets.
 # rubocop:disable Metrics/ModuleLength, Metrics/ClassLength, Metrics/BlockLength, Naming/PredicateMethod
 
 begin
@@ -16,6 +16,9 @@ module RecordingStudioEmbargo
     MINIMUM_VERSION = "2.23.0"
     SCREEN_KEY = "embargoes"
     WIDGET_KEY = "widgets.recording_studio_embargo.recent"
+    ACTIVE_WIDGET_KEY = "widgets.recording_studio_embargo.active"
+    LIFTED_WIDGET_KEY = "widgets.recording_studio_embargo.lifted"
+    CANCELLED_WIDGET_KEY = "widgets.recording_studio_embargo.cancelled"
     STATUS_OPTIONS = [
       { value: "active", label: "Active" },
       { value: "lifted", label: "Lifted" },
@@ -28,11 +31,12 @@ module RecordingStudioEmbargo
     }.freeze
 
     class << self
-      def copy(key)
+      def copy(key, **vars)
         scope = "recording_studio_embargo.admin.#{key}"
-        return I18n.t(scope) if defined?(I18n) && I18n.exists?(scope, :en)
+        return I18n.t(scope, **vars) if defined?(I18n) && I18n.exists?(scope, :en)
 
-        locale_copy.fetch(key.to_s)
+        text = locale_copy.fetch(key.to_s)
+        vars.empty? ? text : format(text, **vars)
       end
 
       def locale_copy
@@ -62,6 +66,9 @@ module RecordingStudioEmbargo
         ensure_supported_version!
         return false unless const_defined?(:EmbargoesScreen, false)
 
+        ::RecordingStudioAdmin.register_widget(ActiveWidget)
+        ::RecordingStudioAdmin.register_widget(LiftedWidget)
+        ::RecordingStudioAdmin.register_widget(CancelledWidget)
         ::RecordingStudioAdmin.register_widget(RecentWidget)
         ::RecordingStudioAdmin.register_screen(EmbargoesScreen)
         ::RecordingStudioAdmin.register_section(EmbargoesSection)
@@ -69,10 +76,25 @@ module RecordingStudioEmbargo
       end
 
       def embargoes
-        recordable_ids = ::RecordingStudio::Recording.unscoped
-                                                     .of_type(::RecordingStudioEmbargo::Embargo)
-                                                     .select(:recordable_id)
-        ::RecordingStudioEmbargo::Embargo.where(id: recordable_ids)
+        embargo_model = ::RecordingStudioEmbargo::Embargo
+        embargo_model.from(embargo_rows_with_recording_created_at, embargo_model.table_name)
+      end
+
+      def screen_link(context, status: nil)
+        path = context.admin_screen_path(SCREEN_KEY)
+        return path if status.blank?
+
+        start_date = embargoes.minimum(:created_at)&.to_date || Date.current
+        query = {
+          status: status,
+          start_date: start_date.iso8601,
+          end_date: Date.current.iso8601
+        }.to_query
+        "#{path}?#{query}"
+      end
+
+      def status_count(status)
+        status_scope(embargoes, status).count
       end
 
       def recent_relation
@@ -150,6 +172,19 @@ module RecordingStudioEmbargo
 
       private
 
+      def embargo_rows_with_recording_created_at
+        model = ::RecordingStudioEmbargo::Embargo
+        recordings = ::RecordingStudio::Recording.quoted_table_name
+        embargoes = model.quoted_table_name
+        type = model.connection.quote(model.name)
+        columns = (model.column_names - ["created_at"]).map do |name|
+          "#{embargoes}.#{model.connection.quote_column_name(name)}"
+        end
+        join = "INNER JOIN #{recordings} ON #{recordings}.recordable_id = #{embargoes}.id " \
+               "AND #{recordings}.recordable_type = #{type}"
+        model.joins(join).select(*columns, "#{recordings}.created_at AS created_at")
+      end
+
       def status_key(embargo)
         return "cancelled" unless embargo.enabled?
         return "active" if embargo.active?
@@ -226,14 +261,56 @@ if defined?(RecordingStudioAdmin)
 
   module RecordingStudioEmbargo
     module Admin
+      ActiveWidget = ::RecordingStudioAdmin::Widget.new(nil, registry_prefix: ACTIVE_WIDGET_KEY) do
+        type :number
+        title { |_context| RecordingStudioEmbargo::Admin.copy(:active_embargoes) }
+        info { |_context| RecordingStudioEmbargo::Admin.copy(:active_info) }
+        value { RecordingStudioEmbargo::Admin.status_count("active") }
+        hide_change
+        hide_period
+        link_to { |context| RecordingStudioEmbargo::Admin.screen_link(context, status: "active") }
+        link_label { |_context| RecordingStudioEmbargo::Admin.copy(:see_active) }
+      end
+
+      LiftedWidget = ::RecordingStudioAdmin::Widget.new(nil, registry_prefix: LIFTED_WIDGET_KEY) do
+        type :number
+        title { |_context| RecordingStudioEmbargo::Admin.copy(:lifted) }
+        info { |_context| RecordingStudioEmbargo::Admin.copy(:lifted_info) }
+        value { RecordingStudioEmbargo::Admin.status_count("lifted") }
+        hide_change
+        hide_period
+        link_to { |context| RecordingStudioEmbargo::Admin.screen_link(context, status: "lifted") }
+        link_label { |_context| RecordingStudioEmbargo::Admin.copy(:see_lifted) }
+      end
+
+      CancelledWidget = ::RecordingStudioAdmin::Widget.new(nil, registry_prefix: CANCELLED_WIDGET_KEY) do
+        type :number
+        title { |_context| RecordingStudioEmbargo::Admin.copy(:cancelled) }
+        info { |_context| RecordingStudioEmbargo::Admin.copy(:cancelled_info) }
+        value { RecordingStudioEmbargo::Admin.status_count("cancelled") }
+        hide_change
+        hide_period
+        link_to { |context| RecordingStudioEmbargo::Admin.screen_link(context, status: "cancelled") }
+        link_label { |_context| RecordingStudioEmbargo::Admin.copy(:see_cancelled) }
+      end
+
       RecentWidget = ::RecordingStudioAdmin::Widget.new(nil, registry_prefix: WIDGET_KEY) do
         type :chart
-        title { |_context| RecordingStudioEmbargo::Admin.copy(:new_embargoes) }
-        description { |_context| RecordingStudioEmbargo::Admin.copy(:widget_description) }
+        title { |_context| RecordingStudioEmbargo::Admin.copy(:over_time) }
+        subtitle do |_context|
+          RecordingStudioEmbargo::Admin.copy(:over_time_subtitle, count: RecordingStudioEmbargo::Admin.embargoes.count)
+        end
+        description do |_context|
+          RecordingStudioEmbargo::Admin.copy(
+            :widget_description,
+            count: RecordingStudioEmbargo::Admin.embargoes.count
+          )
+        end
         info { |_context| RecordingStudioEmbargo::Admin.copy(:widget_info) }
         value { RecordingStudioEmbargo::Admin.recent_relation.count }
         metadata { { period_label: "Last 30 days" } }
         hide_change
+        hide_metric
         chart_type :column
         series do
           [{
@@ -251,7 +328,7 @@ if defined?(RecordingStudioAdmin)
             stroke: { width: 0 }
           }
         end
-        link_to { |context| context.admin_screen_path(RecordingStudioEmbargo::Admin::SCREEN_KEY) }
+        link_to { |context| RecordingStudioEmbargo::Admin.screen_link(context) }
         link_label { |_context| RecordingStudioEmbargo::Admin.copy(:see_every_embargo) }
       end
 
@@ -269,7 +346,7 @@ if defined?(RecordingStudioAdmin)
         summary { hide_change }
 
         chart do
-          title { |_context| RecordingStudioEmbargo::Admin.copy(:new_embargoes) }
+          title { |_context| RecordingStudioEmbargo::Admin.copy(:over_time) }
           subtitle { |_context| RecordingStudioEmbargo::Admin.copy(:chart_subtitle) }
           type :column
           series do |context|
@@ -318,6 +395,9 @@ if defined?(RecordingStudioAdmin)
              text: ->(_context) { RecordingStudioEmbargo::Admin.copy(:embargoed_items) },
              url: ->(context) { context.admin_screen_path(SCREEN_KEY) },
              style: :primary
+        widget ACTIVE_WIDGET_KEY, view_variant: :compact
+        widget LIFTED_WIDGET_KEY, view_variant: :compact
+        widget CANCELLED_WIDGET_KEY, view_variant: :compact
         widget WIDGET_KEY
       end
     end

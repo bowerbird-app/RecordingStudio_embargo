@@ -26,8 +26,12 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     @root = RecordingStudio.create_root_recording!(workspace, actor: @owner)
     RecordingStudioAccessible.bootstrap_owner_access!(recording: @root, actor: @owner)
     RecordingStudioAccessible.grant_access(recording: @root, actor: @editor, role: :admin, manager_actor: @owner)
-    # Seeds committed before the suite must not land in the last-30-days chart.
-    RecordingStudioEmbargo::Embargo.update_all(created_at: 90.days.ago, updated_at: 90.days.ago)
+    # Dummy seeds can already be committed in the test database. Detach those
+    # embargo recordings so widget counts, chart days, and filtered lists only
+    # see this test's rows. The surrounding test transaction restores them.
+    RecordingStudio::Recording.unscoped
+                              .where(recordable_type: "RecordingStudioEmbargo::Embargo")
+                              .update_all(recordable_id: SecureRandom.uuid)
 
     admin_recordable = AdminRoot.find_or_create_by!(name: "Admin")
     @admin_root = RecordingStudio::Recording.kept.find_by(recordable: admin_recordable)
@@ -68,7 +72,7 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     get recording_studio_admin.screen_chart_path("embargoes")
 
     assert_response :success
-    assert_includes response.body, "New embargoes"
+    assert_includes response.body, "Embargoes over time"
     series = chart_series(response.body)
     assert_equal 1, series.length
     assert_equal "Embargoes", series.first["name"]
@@ -127,18 +131,45 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
 
     get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.recent")
     assert_response :forbidden
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.active")
+    assert_response :forbidden
   end
 
-  test "the section widget charts the last 30 days and links to the screen" do
+  test "the section widgets count each status and chart the last 30 days" do
     sign_in @owner
 
     get recording_studio_admin.section_path("embargoes")
 
     assert_response :success
-    assert_includes response.body, "New embargoes"
+    assert_includes response.body, "Active embargoes"
+    assert_includes response.body, "Lifted"
+    assert_includes response.body, "Cancelled"
+    assert_includes response.body, "Embargoes over time"
     assert_includes response.body, "See every embargo"
     assert_includes response.body, "Embargoed items"
     assert_includes response.body, "/admin/screens/embargoes"
+    assert_includes response.body, "status=active"
+    assert_includes response.body, "status=lifted"
+    assert_includes response.body, "status=cancelled"
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.active")
+    assert_response :success
+    assert_includes response.body, "Active embargoes"
+    assert_includes response.body, ">2<"
+    assert_includes response.body, "status=active"
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.lifted")
+    assert_response :success
+    assert_includes response.body, "Lifted"
+    assert_includes response.body, ">1<"
+    assert_includes response.body, "status=lifted"
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.cancelled")
+    assert_response :success
+    assert_includes response.body, "Cancelled"
+    assert_includes response.body, ">1<"
+    assert_includes response.body, "status=cancelled"
 
     get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.recent")
 
@@ -147,6 +178,104 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     assert_equal 3, series.first["data"].sum { |point| point["y"] }
     assert series.first["data"].any? { |point| point["y"].zero? }
     assert_includes response.body, "/admin/screens/embargoes"
+    refute_includes response.body, "status="
+    assert_includes response.body, "#{RecordingStudioEmbargo::Admin.embargoes.count} all time"
+  end
+
+  test "widget links open the matching embargoes screen" do
+    sign_in @owner
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.active")
+    follow_widget_link
+    assert_response :success
+    assert_includes request.fullpath, "status=active"
+    refute_includes request.fullpath, "1926"
+    get recording_studio_admin.screen_table_path("embargoes"), params: Rack::Utils.parse_query(URI.parse(request.fullpath).query)
+    assert_response :success
+    assert_includes response.body, "Launch notes"
+    assert_includes response.body, "Archive note"
+    refute_includes response.body, "Press release"
+    refute_includes response.body, "Questions and answers"
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.lifted")
+    follow_widget_link
+    assert_response :success
+    assert_includes request.fullpath, "status=lifted"
+    get recording_studio_admin.screen_table_path("embargoes"), params: Rack::Utils.parse_query(URI.parse(request.fullpath).query)
+    assert_response :success
+    assert_includes response.body, "Press release"
+    refute_includes response.body, "Launch notes"
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.cancelled")
+    follow_widget_link
+    assert_response :success
+    assert_includes request.fullpath, "status=cancelled"
+    get recording_studio_admin.screen_table_path("embargoes"), params: Rack::Utils.parse_query(URI.parse(request.fullpath).query)
+    assert_response :success
+    assert_includes response.body, "Questions and answers"
+    refute_includes response.body, "Launch notes"
+    refute_includes response.body, "Press release"
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.recent")
+    follow_widget_link
+    assert_response :success
+    refute_includes request.fullpath, "status="
+    get recording_studio_admin.screen_table_path("embargoes")
+    assert_response :success
+    assert_includes response.body, "Launch notes"
+    assert_includes response.body, "Press release"
+    assert_includes response.body, "Questions and answers"
+  end
+
+  test "revising or cancelling an older embargo does not move its created day" do
+    sign_in @owner
+    original_created_at = @older.embargo_child_recording.created_at
+    original_day = original_created_at.to_date
+
+    @older.embargo_set!(
+      { enabled: true, lifts_at: 8.days.from_now, time_zone: "UTC", accepts_early_access_requests: false },
+      actor: @owner
+    )
+    @older.reload
+    revised = RecordingStudioEmbargo::Admin.embargoes.find(@older.current_embargo.id)
+
+    assert_equal original_day, revised.created_at.to_date
+    refute_equal Date.current, revised.created_at.to_date
+    refute RecordingStudioEmbargo::Admin.recent_relation.where(id: revised.id).exists?
+
+    get recording_studio_admin.section_widget_path("embargoes", "widgets.recording_studio_embargo.recent")
+    assert_response :success
+    series = chart_series(response.body)
+    assert_equal 3, series.first["data"].sum { |point| point["y"] }
+
+    get recording_studio_admin.screen_table_path("embargoes")
+    assert_response :success
+    refute_includes response.body, "Archive note"
+
+    get recording_studio_admin.screen_table_path("embargoes"), params: {
+      start_date: 45.days.ago.to_date.iso8601,
+      end_date: Date.current.iso8601
+    }
+    assert_response :success
+    assert_includes response.body, "Archive note"
+    assert_includes response.body, %(datetime="#{original_created_at.utc.iso8601}")
+    refute_includes response.body, %(datetime="#{Time.current.utc.beginning_of_day.iso8601}")
+
+    @older.embargo_cancel!(actor: @owner)
+    @older.reload
+    cancelled = RecordingStudioEmbargo::Admin.embargoes.find(@older.current_embargo.id)
+
+    assert_equal original_day, cancelled.created_at.to_date
+    refute RecordingStudioEmbargo::Admin.recent_relation.where(id: cancelled.id).exists?
+
+    get recording_studio_admin.screen_table_path("embargoes"), params: {
+      start_date: 45.days.ago.to_date.iso8601,
+      end_date: 35.days.ago.to_date.iso8601
+    }
+    assert_response :success
+    assert_includes response.body, "Archive note"
+    assert_includes response.body, %(datetime="#{original_created_at.utc.iso8601}")
+    refute_includes response.body, "Launch notes"
   end
 
   private
@@ -169,7 +298,11 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
       created_at: created_at,
       updated_at: created_at
     )
-    recording
+    RecordingStudio::Recording.unscoped.where(id: recording.embargo_child_recording.id).update_all(
+      created_at: created_at,
+      updated_at: created_at
+    )
+    recording.reload
   end
 
   def release_text(embargo)
@@ -186,5 +319,11 @@ class EmbargoAdminTest < ActionDispatch::IntegrationTest
     index = response.body.index(text)
     assert index, "expected #{text}"
     index
+  end
+
+  def follow_widget_link
+    href = response.body[/href="([^"]*\/admin\/screens\/embargoes[^"]*)"/, 1]
+    assert href, "expected a widget link to the embargoes screen"
+    get CGI.unescapeHTML(href)
   end
 end

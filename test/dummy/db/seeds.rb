@@ -83,6 +83,10 @@ begin
       created_at: created_at,
       updated_at: created_at
     )
+    RecordingStudio::Recording.unscoped.where(id: recording.embargo_child_recording.id).update_all(
+      created_at: created_at,
+      updated_at: created_at
+    )
   end
 
   hold.call(page, days_ago: 0, zone: "America/New_York", actor: user, state: :active)
