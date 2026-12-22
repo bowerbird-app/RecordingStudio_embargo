@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Embargoes admin section now shows active, lifted, and cancelled counts plus the last-30-days chart. Chart dates, the date-range filter, default sort, and the Created column use the day the embargo was first set. Editing or cancelling an embargo no longer moves that day. No migration.
+
 ## [0.16.0] - 2026-12-22
 
 ### Added
