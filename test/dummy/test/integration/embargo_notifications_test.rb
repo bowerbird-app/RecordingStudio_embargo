@@ -43,6 +43,7 @@ class EmbargoNotificationsTest < ActiveSupport::TestCase
     @previous_adapter = ActiveJob::Base.queue_adapter
     ActiveJob::Base.queue_adapter = :test
     RecordingStudio.enable_capability(:trashable, on: Page)
+    RecordingStudio.enable_capability(:accessible, on: Page)
     RecordingStudioTrashable::RecordingFilter.register!
     @owner = create_user("owner")
     @editor = create_user("editor")
@@ -138,7 +139,7 @@ class EmbargoNotificationsTest < ActiveSupport::TestCase
     install_fake_notifications!
     RecordingStudioEmbargo.configuration.notification_recipients = ->(recording:) { [@editor] }
     RecordingStudioEmbargo.configuration.notification_title = ->(recording:) { "Custom #{recording.recordable.title}" }
-    RecordingStudioEmbargo.configuration.notification_url = ->(_recording:) { "/custom/held" }
+    RecordingStudioEmbargo.configuration.notification_url = ->(recording:) { "/custom/#{recording.id}" }
     lifts_at = 3.days.from_now.change(usec: 0)
     activate!(lifts_at: lifts_at)
     stored = @page.current_embargo.lifts_at
@@ -150,7 +151,7 @@ class EmbargoNotificationsTest < ActiveSupport::TestCase
     notice = @delivered.find { |entry| entry[:notification_type] == :embargo_lifted }
     assert_equal [@editor.id], recipient_ids(:embargo_lifted)
     assert_equal "Custom #{@page.recordable.title}", notice.dig(:params, :item)
-    assert_equal "/custom/held", notice[:url]
+    assert_equal "/custom/#{@page.id}", notice[:url]
   end
 
   test "a reschedule leaves the old reminder as a no-op" do

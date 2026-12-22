@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "lift_transition_job"
-require_relative "lift_reminder_job"
 
 module RecordingStudioEmbargo
   # The lift is a notification about a time that already passed. Authorization
@@ -74,14 +73,18 @@ module RecordingStudioEmbargo
     end
 
     def record_lift!(parent, expected)
+      record_lift_event!(parent, expected)
+      Notifications.deliver_lifted!(parent, expected)
+    end
+
+    def record_lift_event!(parent, expected)
       child = parent.embargo_child_recording
       key = "embargo-lifted-#{expected.utc.iso8601(6)}"
-      unless child.event_by_idempotency_key(key)
-        actor = stored_actor(child)
-        child.log_event!(action: "embargo_lifted", actor: actor, metadata: lift_metadata(expected), idempotency_key: key)
-        notify_lift(parent, actor)
-      end
-      Notifications.deliver_lifted!(parent, expected)
+      return if child.event_by_idempotency_key(key)
+
+      actor = stored_actor(child)
+      child.log_event!(action: "embargo_lifted", actor: actor, metadata: lift_metadata(expected), idempotency_key: key)
+      notify_lift(parent, actor)
     end
 
     def stored_actor(child)

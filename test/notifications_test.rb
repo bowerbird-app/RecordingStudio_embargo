@@ -51,8 +51,8 @@ class NotificationsTest < Minitest::Test
     assert_equal %i[item time], types.fetch(:embargo_lifting_soon).fetch(:params)
     assert_equal :root, types.fetch(:embargo_lifted).fetch(:scope)
     assert_equal "Embargo lifting soon", I18n.t("recording_studio_embargo.notifications.embargo_lifting_soon.label")
-    assert_equal "The embargo on %{item} lifted at %{time}.",
-                 I18n.t("recording_studio_embargo.notifications.embargo_lifted.body")
+    assert_equal "The embargo on Held page lifted at soon.",
+                 I18n.t("recording_studio_embargo.notifications.embargo_lifted.body", item: "Held page", time: "soon")
   end
 
   def test_lead_time_nil_or_zero_disables_reminders
@@ -77,7 +77,7 @@ class NotificationsTest < Minitest::Test
       assert_equal [manager], RecordingStudioEmbargo::Notifications.recipients_for(parent)
     end
 
-    RecordingStudioEmbargo.configuration.notification_recipients = ->(recording:) { [viewer, machine] }
+    RecordingStudioEmbargo.configuration.notification_recipients = ->(**) { [viewer, machine] }
     assert_equal [viewer], RecordingStudioEmbargo::Notifications.recipients_for(parent)
   end
 
@@ -86,14 +86,14 @@ class NotificationsTest < Minitest::Test
     embargo = embargo_at(Time.utc(2026, 3, 12, 14, 0, 0), zone: "America/New_York")
 
     RecordingStudioEmbargo.configuration.notification_title = ->(recording:) { "Custom #{recording.recordable.title}" }
-    RecordingStudioEmbargo.configuration.notification_url = ->(_recording:) { "https://example.com/held" }
+    RecordingStudioEmbargo.configuration.notification_url = ->(recording:) { "https://example.com/#{recording.id}" }
 
-    attributes = RecordingStudioEmbargo::Notifications.send(
-      :notification_attributes, :embargo_lifted, parent, embargo, fake_actor("1", "a@example.com")
+    attributes = RecordingStudioEmbargo::NotificationNotice.attributes_for(
+      :embargo_lifted, parent, embargo, fake_actor("1", "a@example.com")
     )
 
     assert_equal "Custom Held page", attributes.dig(:params, :item)
-    assert_equal "https://example.com/held", attributes[:url]
+    assert_equal "https://example.com/parent-1", attributes[:url]
     assert_includes attributes.dig(:params, :time), "EDT"
     assert_includes attributes[:idempotency_key], parent.id.to_s
     assert_includes attributes[:idempotency_key], "embargo_lifted"
@@ -101,12 +101,12 @@ class NotificationsTest < Minitest::Test
 
   def test_unsafe_host_url_falls_back_to_the_recordable_path
     parent = fake_parent(title: nil, name: "Named page", path: "/pages/named")
-    RecordingStudioEmbargo.configuration.notification_url = ->(_recording:) { "//evil.example" }
+    RecordingStudioEmbargo.configuration.notification_url = ->(recording:) { "//evil.example/#{recording.id}" }
 
-    url = RecordingStudioEmbargo::Notifications.send(:notification_url, parent)
+    url = RecordingStudioEmbargo::NotificationNotice.notification_url(parent)
 
     assert_equal "/pages/named", url
-    assert_equal "Named page", RecordingStudioEmbargo::Notifications.send(:item_name, parent)
+    assert_equal "Named page", RecordingStudioEmbargo::NotificationNotice.item_name(parent)
   end
 
   private
@@ -124,14 +124,14 @@ class NotificationsTest < Minitest::Test
     Object.send(:remove_const, :RecordingStudioNotifications) if defined?(::RecordingStudioNotifications)
   end
 
-  def stub_actors_with_access(actors)
+  def stub_actors_with_access(actors, &)
     access = actors.map { |actor| Struct.new(:actor).new(actor) }
     unless defined?(::RecordingStudioAccessible)
       fake = Module.new
       Object.const_set(:RecordingStudioAccessible, fake)
       @removed_accessible = true
     end
-    RecordingStudioAccessible.stub(:actors_with_access, access) { yield }
+    RecordingStudioAccessible.stub(:actors_with_access, access, &)
   ensure
     Object.send(:remove_const, :RecordingStudioAccessible) if @removed_accessible
     @removed_accessible = false
