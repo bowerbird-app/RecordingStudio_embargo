@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioEmbargoTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.16.0", ::RecordingStudioEmbargo::VERSION
+    assert_equal "0.17.0", ::RecordingStudioEmbargo::VERSION
     assert_respond_to RecordingStudioEmbargo, :preload_embargo_children
   end
 
