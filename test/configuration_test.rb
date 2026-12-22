@@ -68,6 +68,10 @@ class ConfigurationTest < Minitest::Test
     assert_equal "UTC", configuration.default_time_zone
     assert_equal :edit, configuration.manage_role
     assert_equal true, configuration.broadcast_page_refresh
+    assert_equal 24.hours, configuration.lift_reminder_lead_time
+    assert_nil configuration.notification_recipients
+    assert_nil configuration.notification_url
+    assert_nil configuration.notification_title
     assert_nil configuration.layout
     assert_instance_of RecordingStudio::Hooks, configuration.hooks
   end

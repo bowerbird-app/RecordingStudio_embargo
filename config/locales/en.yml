@@ -22,6 +22,20 @@ en:
       title: Embargoed until %{time}
       subtitle: Not for publication until embargo lifts.
       time_format: "%-d %b %Y, %-l:%M %p %Z"
+    notifications:
+      fallback_item: Item
+      embargo_lifting_soon:
+        label: Embargo lifting soon
+        description: A reminder before an embargo lifts.
+        title: "%{item} lifts at %{time}"
+        body: "The embargo on %{item} lifts at %{time}."
+        trigger: Sent before an embargo lifts, when a reminder is still ahead.
+      embargo_lifted:
+        label: Embargo lifted
+        description: Notice that an embargo has lifted.
+        title: "%{item} is no longer embargoed"
+        body: "The embargo on %{item} lifted at %{time}."
+        trigger: Sent when an embargo lifts.
     admin:
       new_embargoes: New embargoes
       embargoed_items: Embargoed items

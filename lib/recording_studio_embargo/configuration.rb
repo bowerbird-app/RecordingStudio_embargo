@@ -3,16 +3,13 @@
 module RecordingStudioEmbargo
   class Configuration
     attr_accessor :default_time_zone, :manage_role, :broadcast_page_refresh,
-                  :current_actor_resolver, :management_authorizer
+                  :current_actor_resolver, :management_authorizer,
+                  :lift_reminder_lead_time, :notification_recipients,
+                  :notification_url, :notification_title
     attr_reader :hooks, :layout
 
     def initialize
-      @default_time_zone = default_rails_time_zone
-      @layout = nil
-      @manage_role = :edit
-      @broadcast_page_refresh = true
-      @current_actor_resolver = method(:default_actor)
-      @management_authorizer = method(:default_management_authorizer)
+      assign_defaults
       @hooks = RecordingStudio::Hooks.new
     end
 
@@ -26,6 +23,7 @@ module RecordingStudioEmbargo
         layout: layout,
         manage_role: manage_role,
         broadcast_page_refresh: broadcast_page_refresh,
+        lift_reminder_lead_time: lift_reminder_lead_time,
         hooks_registered: hooks.instance_variable_get(:@registry).transform_values(&:size)
       }
     end
@@ -47,7 +45,28 @@ module RecordingStudioEmbargo
       call_resolver(management_authorizer, recording: recording, actor: actor, controller: controller)
     end
 
+    def call_resolver(resolver, **arguments)
+      return resolver unless resolver.respond_to?(:call)
+
+      resolver.call(**accepted_arguments(resolver, arguments))
+    rescue StandardError
+      false
+    end
+
     private
+
+    def assign_defaults
+      @default_time_zone = default_rails_time_zone
+      @layout = nil
+      @manage_role = :edit
+      @broadcast_page_refresh = true
+      @lift_reminder_lead_time = 24.hours
+      @notification_recipients = nil
+      @notification_url = nil
+      @notification_title = nil
+      @current_actor_resolver = method(:default_actor)
+      @management_authorizer = method(:default_management_authorizer)
+    end
 
     def default_rails_time_zone
       return Time.zone.name if Time.zone
@@ -75,14 +94,6 @@ module RecordingStudioEmbargo
         recording: recording,
         role: manage_role.to_sym
       )
-    rescue StandardError
-      false
-    end
-
-    def call_resolver(resolver, **arguments)
-      return resolver unless resolver.respond_to?(:call)
-
-      resolver.call(**accepted_arguments(resolver, arguments))
     rescue StandardError
       false
     end

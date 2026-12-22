@@ -111,6 +111,7 @@ class RecordingStudioEmbargoTest < Minitest::Test
     refute_includes gemspec, 'spec.add_dependency "view_component"'
     assert_includes gemspec, 'spec.add_development_dependency "recording_studio_admin", ">= 2.23.0"'
     refute_includes gemspec, 'spec.add_dependency "recording_studio_admin"'
+    refute_includes gemspec, "recording_studio_notifications"
   end
 
   def test_gemspec_excludes_cursor_config

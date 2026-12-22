@@ -16,6 +16,24 @@ Recording Studio capability that stores an embargo on a recording: whether it is
 
 `LiftTransitionJob` emits `embargo_lifted.recording_studio_embargo` when the stored `lifts_at` has arrived. It does not consult `embargo.manage` and it does not take an actor. A reschedule does not emit the old instant. If that time arrives while the recording is trashed, `Recording.kept` hides the embargo child and the job records nothing. Restoring the recording emits that lift once when it is already due, or schedules the job when the release is still ahead. A cancelled embargo does not lift.
 
+## Notifications
+
+Recording Studio Notifications is optional. A host without that gem boots and runs as before. When it is loaded, Embargo registers `:embargo_lifting_soon` and `:embargo_lifted`. People who can manage the recording get a reminder before `lifts_at`, then a notice when the embargo lifts. The copy names the item and the release time in the embargo's own time zone.
+
+```ruby
+RecordingStudioEmbargo.configure do |config|
+  config.lift_reminder_lead_time = 24.hours
+  # config.lift_reminder_lead_time = nil
+  # config.notification_recipients = ->(recording:) { [] }
+  # config.notification_url = ->(recording:) { "/pages/#{recording.id}" }
+  # config.notification_title = ->(recording:) { recording.recordable.title }
+end
+```
+
+`lift_reminder_lead_time` defaults to `24.hours`. `nil` or a value of `0` or less turns reminders off. If `lifts_at` is already inside that window when the embargo is saved, the reminder is skipped. A reschedule leaves the old reminder job in place; that job no-ops unless the stored `lifts_at` still matches. Cancelled embargoes and trashed recordings send neither notice. Restore schedules a reminder only when that reminder time is still ahead.
+
+Recipients come from `RecordingStudioAccessible.actors_with_access` on the parent recording, using the manage role (`:edit` by default, which includes `:admin` and inherited grants). Actors without an email are left out. `notification_recipients` replaces that list. `notification_url` and `notification_title` override the link and the item name. Unset, the title uses the recordable `title` or `name`, then "Item", and the link uses a safe recordable path or the embargo editor.
+
 ## Opt in
 
 ```ruby
@@ -155,7 +173,7 @@ Migration details are in [`MIGRATION_NOTES.md`](MIGRATION_NOTES.md).
 
 ## Dummy app
 
-The dummy app pins Recording Studio GitHub tag `v7.12.0` (`~> 7.12`), Accessible GitHub tag `v0.55.0` (`>= 0.45.1`), Root Switchable GitHub tag `v0.16.1`, Metrics GitHub tag `v0.9.2`, Cache GitHub tag `v0.7.1`, Trashable GitHub tag `v1.2.3`, Logs GitHub tag `v0.9.0`, Admin GitHub tag `v2.23.0`, and FlatPack GitHub tag `v0.2.0` (`~> 0.2`). The root Gemfile uses the same Recording Studio tag and FlatPack tag, and pins Admin `v2.23.0` so the development dependency can resolve. Admin is not a runtime dependency. The gemspec requires `recording_studio >= 7.12`, `< 8.0` and does not depend on Trashable. Accessible `0.55.0` does not depend on Trashable. Root Switchable `0.16.1` needs Accessible `>= 0.44`, Cache `>= 0.5`, and Metrics `>= 0.9`. Trashable is `require: false` because Accessible loads only its query helpers. Hosts that have not yet run the Recording Studio 7.4, 7.5, and 7.7 migrations must run them. Hosts moving to FlatPack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy sets `config.authorize_write` so a present actor can write. Recording Studio 6.5 and newer refuses a write that has no authorizer or no actor. `config.layout` defaults to `nil`, which follows `RecordingStudio.configuration.layout` and then `"recording_studio/default_layout"`. The home page shows the embargo notice at the default size and at `:sm` for the seeded page. A More menu opens the editor in a host modal. "Open embargo page" opens the same editor as a page.
+The dummy app pins Recording Studio GitHub tag `v7.12.0` (`~> 7.12`), Accessible GitHub tag `v0.55.0` (`>= 0.45.1`), Root Switchable GitHub tag `v0.16.1`, Metrics GitHub tag `v0.9.2`, Cache GitHub tag `v0.7.1`, Trashable GitHub tag `v1.2.3`, Logs GitHub tag `v0.9.0`, Admin GitHub tag `v2.23.0`, and FlatPack GitHub tag `v0.2.0` (`~> 0.2`). The root Gemfile uses the same Recording Studio tag and FlatPack tag, and pins Admin `v2.23.0` so the development dependency can resolve. Admin is not a runtime dependency. Notifications is not a runtime dependency either. The dummy does not load it, so the embargo lift path stays a no-op unless a host adds that gem. The gemspec requires `recording_studio >= 7.12`, `< 8.0` and does not depend on Trashable. Accessible `0.55.0` does not depend on Trashable. Root Switchable `0.16.1` needs Accessible `>= 0.44`, Cache `>= 0.5`, and Metrics `>= 0.9`. Trashable is `require: false` because Accessible loads only its query helpers. Hosts that have not yet run the Recording Studio 7.4, 7.5, and 7.7 migrations must run them. Hosts moving to FlatPack 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy sets `config.authorize_write` so a present actor can write. Recording Studio 6.5 and newer refuses a write that has no authorizer or no actor. `config.layout` defaults to `nil`, which follows `RecordingStudio.configuration.layout` and then `"recording_studio/default_layout"`. The home page shows the embargo notice at the default size and at `:sm` for the seeded page. A More menu opens the editor in a host modal. "Open embargo page" opens the same editor as a page.
 
 ```bash
 cd test/dummy

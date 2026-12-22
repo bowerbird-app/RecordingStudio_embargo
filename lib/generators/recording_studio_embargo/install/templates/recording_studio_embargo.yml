@@ -2,6 +2,7 @@ default: &default
   default_time_zone: UTC
   manage_role: edit
   broadcast_page_refresh: true
+  lift_reminder_lead_time: 86400
 
 development:
   <<: *default

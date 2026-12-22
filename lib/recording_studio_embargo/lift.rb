@@ -13,6 +13,7 @@ module RecordingStudioEmbargo
       return unless defined?(ActiveJob::Base)
 
       LiftTransitionJob.set(wait_until: current.lifts_at).perform_later(parent.id.to_s, current.lifts_at.iso8601(6))
+      Notifications.enqueue_reminder(parent, current)
     end
 
     def install_restore_hook!
@@ -72,6 +73,11 @@ module RecordingStudioEmbargo
     end
 
     def record_lift!(parent, expected)
+      record_lift_event!(parent, expected)
+      Notifications.deliver_lifted!(parent, expected)
+    end
+
+    def record_lift_event!(parent, expected)
       child = parent.embargo_child_recording
       key = "embargo-lifted-#{expected.utc.iso8601(6)}"
       return if child.event_by_idempotency_key(key)

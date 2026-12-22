@@ -43,6 +43,8 @@ There is no action list. `RecordingStudio::Capabilities::Embargo.to` is gone.
 
 The scheduled lift does not consult the gate and does not take an actor. `LiftTransitionJob` emits `embargo_lifted.recording_studio_embargo` when the stored `lifts_at` has arrived. A reschedule does not emit the old instant. The lift does not clear the row through `embargo_cancel!`. If `lifts_at` arrives while the recording is trashed, the job records nothing because `current_embargo` follows `Recording.kept`. Restoring the recording emits that lift once when it is already due, or schedules the job when the release is still ahead. A cancelled embargo does not lift.
 
+When Recording Studio Notifications is loaded, the same schedule also sends `:embargo_lifting_soon` before `lifts_at` and `:embargo_lifted` when the lift is recorded. Recipients are the actors who can manage the parent recording. A host without Notifications is unchanged.
+
 ## Cache
 
 ```ruby

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional Recording Studio Notifications support. When that gem is loaded, Embargo registers `:embargo_lifting_soon` and `:embargo_lifted`. People who can manage the recording are reminded before `lifts_at` and notified when the embargo lifts. `config.lift_reminder_lead_time` defaults to `24.hours`; `nil` or `0` turns reminders off. Hosts can override recipients, the item name, and the link. Embargo does not depend on Notifications to boot.
+- Dummy lockfile updates `action_text-trix` to 2.1.21 and `crass` to 1.0.10 so Bundler Audit stays clean.
+
 ## [0.15.0] - 2026-12-10
 
 ### Added
