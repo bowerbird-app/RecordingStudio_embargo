@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "lift_transition_job"
+require_relative "lift_reminder_job"
 
 module RecordingStudioEmbargo
   # The lift is a notification about a time that already passed. Authorization
@@ -13,6 +14,7 @@ module RecordingStudioEmbargo
       return unless defined?(ActiveJob::Base)
 
       LiftTransitionJob.set(wait_until: current.lifts_at).perform_later(parent.id.to_s, current.lifts_at.iso8601(6))
+      Notifications.enqueue_reminder(parent, current)
     end
 
     def install_restore_hook!
@@ -74,11 +76,12 @@ module RecordingStudioEmbargo
     def record_lift!(parent, expected)
       child = parent.embargo_child_recording
       key = "embargo-lifted-#{expected.utc.iso8601(6)}"
-      return if child.event_by_idempotency_key(key)
-
-      actor = stored_actor(child)
-      child.log_event!(action: "embargo_lifted", actor: actor, metadata: lift_metadata(expected), idempotency_key: key)
-      notify_lift(parent, actor)
+      unless child.event_by_idempotency_key(key)
+        actor = stored_actor(child)
+        child.log_event!(action: "embargo_lifted", actor: actor, metadata: lift_metadata(expected), idempotency_key: key)
+        notify_lift(parent, actor)
+      end
+      Notifications.deliver_lifted!(parent, expected)
     end
 
     def stored_actor(child)

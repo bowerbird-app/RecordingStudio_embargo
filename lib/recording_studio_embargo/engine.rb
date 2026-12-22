@@ -2,6 +2,7 @@
 
 require_relative "../../app/helpers/recording_studio_embargo/application_helper"
 require_relative "admin"
+require_relative "notifications"
 
 module RecordingStudioEmbargo
   class Engine < ::Rails::Engine
@@ -53,6 +54,12 @@ module RecordingStudioEmbargo
     initializer "recording_studio_embargo.register_recording_studio_admin" do
       config.to_prepare do
         RecordingStudioEmbargo::Admin.register!
+      end
+    end
+
+    initializer "recording_studio_embargo.register_recording_studio_notifications" do
+      config.to_prepare do
+        RecordingStudioEmbargo::Notifications.register!
       end
     end
   end

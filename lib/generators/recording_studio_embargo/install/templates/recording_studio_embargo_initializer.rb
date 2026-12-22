@@ -15,4 +15,10 @@ RecordingStudioEmbargo.configure do |config|
   # config.layout = nil
   # Page refresh on the recording's Turbo stream after a change or a scheduled lift.
   # config.broadcast_page_refresh = true
+  # Reminder before lifts_at. nil or 0 disables reminders.
+  # config.lift_reminder_lead_time = 24.hours
+  # Optional host overrides when Recording Studio Notifications is loaded.
+  # config.notification_recipients = ->(recording:) { [] }
+  # config.notification_url = ->(recording:) { nil }
+  # config.notification_title = ->(recording:) { nil }
 end
