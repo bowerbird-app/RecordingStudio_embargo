@@ -68,6 +68,7 @@ class EmbargoNotificationsTest < ActiveSupport::TestCase
   end
 
   teardown do
+    disable_page_accessible!
     remove_fake_notifications!
     RecordingStudioEmbargo.configuration.lift_reminder_lead_time = @original_lead
     RecordingStudioEmbargo.configuration.notification_recipients = @original_recipients
@@ -283,6 +284,13 @@ class EmbargoNotificationsTest < ActiveSupport::TestCase
 
   def remove_fake_notifications!
     Object.send(:remove_const, :RecordingStudioNotifications) if defined?(::RecordingStudioNotifications)
+  end
+
+  def disable_page_accessible!
+    RecordingStudio.synchronize_capabilities do
+      capabilities = RecordingStudio.configuration.instance_variable_get(:@capabilities)
+      capabilities["Page"]&.delete(:accessible)
+    end
   end
 
   def recipient_ids(type)
