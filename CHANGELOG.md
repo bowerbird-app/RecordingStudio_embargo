@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-31
+
+### Changed
+
+- Development and dummy GitHub pins move to Recording Studio `v7.17.0` (`~> 7.17`), FlatPack `v0.5.42` (`~> 0.5`), Accessible `v0.71.0` (`~> 0.71`), Admin `v2.35.0` (`~> 2.35`), Logs `v0.10.0` (`~> 0.10`), Metrics `v0.12.0` (`~> 0.12`), and Trashable `v1.4.0` (`~> 1.4`). The dummy also pins Root Switchable `v0.23.0` (`~> 0.23`) and Cache `v0.11.0` (`~> 0.11`). Admin `2.35.0` needs Orderable, so both Gemfiles now pin `recording_studio_orderable` `v0.13.0` (`~> 0.13`). `view_component` stays `4.19.0`. These pins are development and test dependencies. Runtime gemspec floors stay `recording_studio >= 7.12`, `< 8.0`, `flat_pack >= 0.1.335`, and optional Admin `>= 2.23.0`. Runtime dependencies of this gem are unchanged.
+- Security: lockfile-only dependency updates (root: `action_text-trix` 2.1.19 → 2.1.21, `crass` 1.0.8 → 1.0.10, `debug` 1.11.1 → 1.13.3, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.1.2 → 8.2.1, `rdoc` 8.1.0 → 8.2.0, `simplecov` 1.3.2 → 1.3.3, `websocket-driver` 0.8.2 → 0.9.2, `websocket-extensions` 0.1.5 → 0.3.0; dummy: `bootsnap` 1.26.0 → 1.27.1, `debug` 1.11.1 → 1.13.3, `kamal` 2.12.0 → 2.13.0, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.1.2 → 8.2.1, `rdoc` 8.1.0 → 8.2.0).
+
+### Upgrade
+
+No migration. Hosts keep the same gemspec floors. Dummy and root Gemfiles pin the GitHub tags above. Hosts that load Admin `2.35.0` also need Orderable. Rebuild Tailwind after the FlatPack pin change.
+
 ## [0.17.0] - 2026-12-22
 
 ### Changed
@@ -419,7 +430,8 @@ No change for hosts that open the editor as a page. To drop it into a dialog, ad
 
 - Default editor copy is plain press-kit language in `config/locales/en.yml`, so a host can override the subtitle and help text.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_embargo/compare/v0.14.2...v0.15.0
