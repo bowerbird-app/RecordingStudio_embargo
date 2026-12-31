@@ -196,17 +196,17 @@ The `gem_template` helper provides access to all engine routes.
 
 ## RecordingStudio Host-App Check
 
-This template's dummy app uses RecordingStudio `v7.12.0` (`~> 7.12`; `>= 7.12`, `< 8.0` in the gemspec). Keep
+This template's dummy app uses RecordingStudio `v7.17.0` (`~> 7.17`; `>= 7.12`, `< 8.0` in the gemspec). Keep
 `config.require_recordable_declarations = true`, declare every configured recordable with
 `recording_studio_recordable(...)`, and create roots with `RecordingStudio.create_root_recording!(recordable, actor:)`.
 `RecordingStudio.root_recording_for(recordable)` only finds an existing root.
 Child recordings must be created with an explicit `parent_recording`.
 Hosts MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations if they have not.
 
-When Accessible is bundled, pin the dummy or host Gemfile to `>= 0.45.1` (tag `v0.55.0`), run
+When Accessible is bundled, pin the dummy or host Gemfile to `~> 0.71` (tag `v0.71.0`), run
 `bin/rails generate recording_studio_accessible:migrations`, migrate, and rebuild Tailwind after
-bumping FlatPack (`v0.2.0`, `~> 0.2`). Root Switchable `v0.16.1` also needs Cache `v0.7.1` and Metrics
-`v0.9.2`. Accessible `0.55.0` does not depend on Trashable. The dummy pins Trashable tag `v1.2.3` with `require: false`. Those gems are
+bumping FlatPack (`v0.5.42`, `~> 0.5`). Root Switchable `v0.23.0` also needs Cache `v0.11.0` and Metrics
+`v0.12.0`. Accessible `0.71.0` does not depend on Trashable. The dummy pins Trashable tag `v1.4.0` with `require: false`. Those gems are
 GitHub-only. Accessible `0.11.0+` stores access roles as strings
 (`view` / `edit` / `admin`); hosts upgrading past that release need the role-column migration.
 Accessible `0.14.0+` adds access constraint and access rule tables for optional action
